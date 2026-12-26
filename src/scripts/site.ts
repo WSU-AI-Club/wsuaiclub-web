@@ -123,6 +123,13 @@ const stories = Array.from(document.querySelectorAll<HTMLElement>('[data-story]'
   return { root, track, medias, cards, dots, progressBar, spring, lastActive: 0 };
 });
 
+const pinReveals = Array.from(document.querySelectorAll<HTMLElement>('[data-pin-reveal]')).map((root) => {
+  const track = root.querySelector<HTMLElement>('[data-pin-track]')!;
+  const items = Array.from(root.querySelectorAll<HTMLElement>('[data-pin-item]'));
+  const spring = createSpring(0, 145, 23);
+  return { root, track, items, spring };
+});
+
 const scrollProgressSpring = createSpring(0, 160, 24);
 let springRaf = 0;
 let lastFrame = 0;
@@ -152,6 +159,14 @@ function updateScrollTargets() {
       const rect = st.track.getBoundingClientRect();
       const scrollable = Math.max(1, st.track.offsetHeight - (vh - headerH));
       st.spring.target = Math.min(1, Math.max(0, (-rect.top + headerH) / scrollable));
+    }
+
+    for (const pr of pinReveals) {
+      const rect = pr.track.getBoundingClientRect();
+      // Start revealing as the pinned chapter rises into the bottom half of the viewport
+      const start = vh * 0.65;
+      const total = Math.max(1, pr.track.offsetHeight - (vh - headerH) + start * 0.55);
+      pr.spring.target = Math.min(1, Math.max(0, (start - rect.top) / total));
     }
 
     if (!springRaf) {
@@ -229,6 +244,22 @@ function tickSprings(now: number) {
         dot.classList.toggle('is-active', isCurrent);
         dot.setAttribute('aria-selected', String(isCurrent));
       });
+    }
+  }
+
+  for (const pr of pinReveals) {
+    if (pr.spring.step(dt)) active = true;
+    const p = pr.spring.value;
+    const count = Math.max(1, pr.items.length);
+    for (let i = 0; i < count; i++) {
+      const start = i * 0.18;
+      const local = Math.min(1, Math.max(0, (p - start) / 0.48));
+      const eased = 1 - Math.pow(1 - local, 3);
+      const item = pr.items[i];
+      item.style.opacity = eased.toFixed(3);
+      item.style.transform = `translate3d(0, ${((1 - eased) * 32).toFixed(2)}px, 0) scale(${(0.97 + eased * 0.03).toFixed(4)})`;
+      const blur = (1 - eased) * 4;
+      item.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none';
     }
   }
 

@@ -1,6 +1,6 @@
 ---
 import Avatar from '../components/Avatar.astro';
-import FormatList from '../components/FormatList.astro';
+import FormatStory from '../components/FormatStory.astro';
 import Icon from '../components/Icon.astro';
 import JoinBand from '../components/JoinBand.astro';
 import PageHero from '../components/PageHero.astro';
@@ -63,12 +63,7 @@ const heroPhotos: PhotoName[] = ['classroom-group', 'glass-wall-visit', 'chocola
     </div>
   </section>
 
-  <section class="section" data-theme="paper" aria-labelledby="formats-title">
-    <div class="container">
-      <SectionHead eyebrow={a.formats.eyebrow} index="03" headline={a.formats.headline} id="formats-title" />
-      <FormatList idPrefix="about" />
-    </div>
-  </section>
+  <FormatStory eyebrow={a.formats.eyebrow} headline={a.formats.headline} id="formats-title" />
 
   <section class="section" data-theme="paper" id="partners" aria-labelledby="partnerships-title">
     <div class="container">

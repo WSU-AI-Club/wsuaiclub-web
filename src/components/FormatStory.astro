@@ -8,15 +8,26 @@
 import { copy, formats } from '../content/copy';
 import Icon from './Icon.astro';
 import Photo from './Photo.astro';
+
+interface Props {
+  eyebrow?: string;
+  headline?: string;
+  id?: string;
+}
+const {
+  eyebrow = copy.home.formats.eyebrow,
+  headline = copy.home.formats.headline,
+  id = 'formats-title',
+} = Astro.props;
 ---
 
-<section class="story" data-theme="paper" data-story aria-labelledby="formats-title">
+<section class="story" data-theme="paper" data-story aria-labelledby={id}>
   <div class="story__track" data-story-track style={`--steps: ${formats.length}`}>
     <div class="story__pin">
       <div class="container story__inner">
         <header class="story__head">
           <div class="story__head-top">
-            <p class="eyebrow">{copy.home.formats.eyebrow}</p>
+            <p class="eyebrow">{eyebrow}</p>
             <div class="story__dots" role="tablist" aria-label="Club formats">
               {
                 formats.map((f, i) => (
@@ -32,7 +43,7 @@ import Photo from './Photo.astro';
               }
             </div>
           </div>
-          <h2 class="headline story__headline" id="formats-title">{copy.home.formats.headline}</h2>
+          <h2 class="headline story__headline" id={id}>{headline}</h2>
         </header>
 
         <div class="story__stage">

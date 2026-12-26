@@ -23,7 +23,7 @@ const slug = (s: string) =>
   <PageHero eyebrow={t.hero.eyebrow} headline={t.hero.headline} lede={t.hero.lede} />
 
   {
-    groups.map((g, i) => (
+    groups.map((g) => (
       <section class="section section--tight team-group" data-theme="paper" aria-labelledby={`g-${slug(g.name)}`}>
         <div class="container">
           <div class="team-group__bar" data-reveal>

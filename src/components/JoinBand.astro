@@ -5,17 +5,21 @@ import Spark from './Spark.astro';
 const t = copy.joinBand;
 ---
 
-<section class="join-band section" data-theme="ink" aria-labelledby="join-band-title">
-  <div class="container">
-    <div class="join-band__bar" data-reveal>
-      <p class="eyebrow kicker"><Spark />{t.eyebrow}</p>
-    </div>
-    <div class="join-band__grid">
-      <h2 class="display" id="join-band-title" data-reveal>{t.headline}</h2>
-      <div class="join-band__aside" data-reveal>
-        <p class="lede">{t.lede}</p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href="/join">{t.primary}<Icon name="arrow" /></a>
+<section class="join-band" data-theme="ink" data-pin-reveal aria-labelledby="join-band-title">
+  <div class="join-band__track" data-pin-track>
+    <div class="join-band__pin">
+      <div class="container">
+        <div class="join-band__bar" data-pin-item="0">
+          <p class="eyebrow kicker"><Spark />{t.eyebrow}</p>
+        </div>
+        <div class="join-band__grid">
+          <h2 class="display" id="join-band-title" data-pin-item="1">{t.headline}</h2>
+          <div class="join-band__aside" data-pin-item="2">
+            <p class="lede">{t.lede}</p>
+            <div class="btn-row">
+              <a class="btn btn--primary" href="/join">{t.primary}<Icon name="arrow" /></a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -23,6 +27,21 @@ const t = copy.joinBand;
 </section>
 
 <style>
+  .join-band {
+    position: relative;
+    border-radius: 28px 28px 0 0;
+  }
+  .join-band__track {
+    position: relative;
+    height: 155svh;
+  }
+  .join-band__pin {
+    position: sticky;
+    top: var(--header-compact);
+    height: calc(100svh - var(--header-compact));
+    display: flex;
+    align-items: center;
+  }
   .join-band__bar {
     margin-bottom: clamp(12px, 2vw, 20px);
   }
@@ -38,11 +57,24 @@ const t = copy.joinBand;
     gap: 24px;
     justify-items: start;
   }
+  .join-band [data-pin-item] {
+    will-change: transform, opacity, filter;
+  }
   @media (min-width: 1024px) {
     .join-band__grid {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       gap: 56px;
       align-items: end;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .join-band__track {
+      height: auto;
+    }
+    .join-band__pin {
+      position: static;
+      height: auto;
+      padding-block: var(--section-y);
     }
   }
 </style>

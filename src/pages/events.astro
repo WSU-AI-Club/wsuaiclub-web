@@ -1,7 +1,7 @@
 ---
 import EventList from '../components/EventList.astro';
-import FormatList from '../components/FormatList.astro';
-import Hackathons from '../components/Hackathons.astro';
+import FormatStory from '../components/FormatStory.astro';
+import HackathonStory from '../components/HackathonStory.astro';
 import Icon from '../components/Icon.astro';
 import JoinBand from '../components/JoinBand.astro';
 import NextMeeting from '../components/NextMeeting.astro';
@@ -46,19 +46,11 @@ const gallery = (Object.entries(e.gallery.captions) as [PhotoName, string][]).ma
     </div>
   </section>
 
-  <section class="section" data-theme="paper" aria-labelledby="formats-title">
-    <div class="container">
-      <SectionHead eyebrow={e.formats.eyebrow} index="02" headline={e.formats.headline} id="formats-title" />
-      <FormatList idPrefix="format" />
-    </div>
-  </section>
+  <FormatStory eyebrow={e.formats.eyebrow} headline={e.formats.headline} id="formats-title" />
 
-  <section class="section" data-theme="paper" id="hackathons" aria-labelledby="hack-title">
-    <div class="container">
-      <SectionHead eyebrow={e.hackathons.eyebrow} index="03" headline={e.hackathons.headline} id="hack-title" />
-      <Hackathons />
-    </div>
-  </section>
+  <div id="hackathons">
+    <HackathonStory eyebrow={e.hackathons.eyebrow} headline={e.hackathons.headline} id="hack-title" />
+  </div>
 
   <section class="section" data-theme="paper" id="speakers" aria-labelledby="speakers-title">
     <div class="container">

@@ -1,0 +1,366 @@
+---
+/**
+ * Pinned scrollytelling showcase for Hackathons (hosted + partner events).
+ * Reuses the site-wide [data-story] spring engine in src/scripts/site.ts.
+ */
+import { Picture } from 'astro:assets';
+import { copy } from '../content/copy';
+import { FLYERS, longDate, pastEvents } from '../lib/data';
+import type { PhotoName } from '../lib/photo-meta';
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+import Slideshow from './Slideshow.astro';
+
+interface Props {
+  eyebrow?: string;
+  headline?: string;
+  lede?: string;
+  id?: string;
+  stone?: boolean;
+}
+
+const {
+  eyebrow = copy.home.hackathons.eyebrow,
+  headline = copy.home.hackathons.headline,
+  id = 'hack-title',
+  stone = true,
+} = Astro.props;
+
+const hackathons = pastEvents.filter((e) => e.type === 'hackathon');
+const t = copy.hackathon;
+const isExternal = (href: string) => /^https:/.test(href);
+const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noopener' } : {});
+---
+
+<section class:list={['story', 'hstory', stone && 'hstory--stone']} data-theme="paper" data-story aria-labelledby={id}>
+  <div class="story__track hstory__track" data-story-track style={`--steps: ${Math.max(2, hackathons.length)}`}>
+    <div class="story__pin">
+      <div class="container story__inner">
+        <header class="story__head">
+          <div class="story__head-top">
+            <p class="eyebrow">{eyebrow}</p>
+            {
+              hackathons.length > 1 && (
+                <div class="story__dots" role="tablist" aria-label="Hackathons">
+                  {hackathons.map((e, i) => (
+                    <button
+                      class:list={['story__dot', i === 0 && 'is-active']}
+                      type="button"
+                      role="tab"
+                      aria-selected={i === 0 ? 'true' : 'false'}
+                      aria-label={`${i + 1}: ${e.title}`}
+                      data-story-dot={i}
+                    />
+                  ))}
+                </div>
+              )
+            }
+          </div>
+          <h2 class="headline story__headline" id={id}>{headline}</h2>
+        </header>
+
+        <div class="story__stage">
+          <div class="story__media-wrap hstory__media-wrap">
+            {
+              hackathons.map((e, i) => {
+                const flyer = e.flyer ? FLYERS[e.flyer] : undefined;
+                return (
+                  <div class:list={['story__media', i === 0 && 'is-active']} data-story-media={i}>
+                    {e.photos && e.photos.length > 1 ? (
+                      <Slideshow
+                        class="hstory__show"
+                        photos={e.photos as PhotoName[]}
+                        label={copy.slideshow.chocolathon}
+                        sizes="(min-width: 1440px) 620px, (min-width: 1024px) 48vw, calc(100vw - 32px)"
+                        widths={[480, 720, 1080, 1440]}
+                      />
+                    ) : flyer ? (
+                      <div class="hstory__flyer-bg">
+                        <Picture
+                          src={flyer}
+                          alt={e.flyerAlt ?? `Flyer for ${e.title}`}
+                          widths={[360, 640, 960]}
+                          sizes="(min-width: 960px) 44vw, calc(100vw - 32px)"
+                          formats={['avif', 'webp']}
+                          quality={76}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </div>
+                    ) : (
+                      e.photo && (
+                        <Photo
+                          name={e.photo as PhotoName}
+                          sizes="(min-width: 1024px) 48vw, calc(100vw - 32px)"
+                          widths={[480, 800, 1200]}
+                        />
+                      )
+                    )}
+                  </div>
+                );
+              })
+            }
+          </div>
+
+          <div class="story__copy-wrap hstory__copy-wrap">
+            {
+              hackathons.map((e, i) => (
+                <article
+                  class:list={['story__card', i === 0 && 'is-active']}
+                  data-story-card={i}
+                  aria-hidden={i === 0 ? undefined : 'true'}
+                >
+                  <div class="story__meta">
+                    <span class="eyebrow">{e.role === 'host' ? t.hosted : t.partner}</span>
+                    {e.date && <span class="eyebrow story__num">{longDate(e.date)}</span>}
+                  </div>
+                  <h3 class="title title--lg">{e.title}</h3>
+                  {e.blurb && <p class="body-lg story__body">{e.blurb}</p>}
+                  {e.facts && (
+                    <dl class="strip hstory__facts">
+                      {e.facts.slice(0, 4).map((f) => (
+                        <div class="strip__cell">
+                          <dt class="label">{f.label}</dt>
+                          <dd class="strip__value hstory__val">{f.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  {e.link && (
+                    <p class="story__cta">
+                      <a class="more" href={e.link} {...ext(e.link)}>
+                        <span>{e.linkLabel ?? t.cta}</span>
+                        <Icon name={isExternal(e.link) ? 'external' : 'arrow'} />
+                        {isExternal(e.link) && <span class="visually-hidden">{` ${copy.newTab}`}</span>}
+                      </a>
+                    </p>
+                  )}
+                </article>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="story__progress" aria-hidden="true">
+          <span class="story__progress-fill" data-story-progress />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hstory {
+    position: relative;
+    padding-block: clamp(32px, 5vw, 56px);
+  }
+  .hstory--stone {
+    --surface: #ece7dc;
+    --surface-raised: #f5f2ea;
+    background-color: var(--surface);
+    border-radius: 28px 28px 0 0;
+  }
+  .hstory__track {
+    position: relative;
+    height: calc(var(--steps, 2) * 85svh);
+  }
+  .hstory :global(.story__pin) {
+    position: sticky;
+    top: var(--header-compact);
+    height: calc(100svh - var(--header-compact));
+    display: flex;
+    align-items: center;
+  }
+  .hstory :global(.story__inner) {
+    display: grid;
+    gap: clamp(14px, 2.2vh, 26px);
+    padding-block: clamp(10px, 1.8vh, 22px);
+  }
+  .hstory :global(.story__head) {
+    display: grid;
+    gap: 8px;
+  }
+  .hstory :global(.story__head-top) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .hstory :global(.story__headline) {
+    font-size: clamp(1.65rem, 1.1rem + 2.2vw, 2.85rem);
+  }
+  .hstory :global(.story__dots) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hstory :global(.story__dot) {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 22%, transparent);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      width 0.5s var(--spring-snappy),
+      background-color 0.32s var(--ease-in-out),
+      transform 0.35s var(--spring-overshoot);
+  }
+  .hstory :global(.story__dot.is-active) {
+    width: 24px;
+    background: var(--ink);
+  }
+  .hstory :global(.story__stage) {
+    display: grid;
+    gap: clamp(16px, 2.4vh, 28px);
+    align-items: center;
+  }
+  @media (min-width: 960px) {
+    .hstory :global(.story__stage) {
+      grid-template-columns: minmax(0, 6.2fr) minmax(0, 5.8fr);
+      gap: 56px;
+    }
+  }
+  .hstory__media-wrap {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--surface);
+    isolation: isolate;
+    box-shadow: 0 20px 48px -28px rgba(11, 11, 12, 0.24);
+  }
+  .hstory__media-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: inset 0 0 34px 10px color-mix(in srgb, var(--surface) 58%, transparent);
+  }
+  @media (min-width: 960px) {
+    .hstory__media-wrap {
+      aspect-ratio: 5 / 4;
+      max-height: 56svh;
+    }
+  }
+  .hstory :global(.story__media) {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.05);
+    will-change: opacity, transform;
+  }
+  .hstory :global(.story__media.is-active) {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 1;
+  }
+  .hstory__show {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+  }
+  .hstory__flyer-bg {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: color-mix(in srgb, var(--surface-raised) 65%, var(--surface));
+  }
+  .hstory__flyer-bg :global(picture),
+  .hstory__flyer-bg :global(img) {
+    max-height: 100%;
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+  .hstory__copy-wrap {
+    position: relative;
+    display: grid;
+    min-height: 210px;
+  }
+  .hstory :global(.story__card) {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 10px;
+    align-content: center;
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+  .hstory :global(.story__card.is-active) {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+  }
+  .hstory :global(.story__meta) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hstory :global(.story__num) {
+    opacity: 0.65;
+  }
+  .hstory :global(.story__body) {
+    color: var(--ink-muted);
+    max-width: 36ch;
+  }
+  .hstory__facts {
+    --cols: 2;
+    gap: 12px 20px;
+    padding-top: 4px;
+  }
+  .hstory__val {
+    font-size: clamp(1rem, 0.95rem + 0.35vw, 1.2rem);
+  }
+  .hstory :global(.story__cta) {
+    margin-top: 4px;
+  }
+  .hstory :global(.story__progress) {
+    height: 2px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
+    overflow: hidden;
+  }
+  .hstory :global(.story__progress-fill) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--spark);
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hstory__track {
+      height: auto;
+    }
+    .hstory :global(.story__pin) {
+      position: static;
+      height: auto;
+    }
+    .hstory :global(.story__dots),
+    .hstory :global(.story__progress),
+    .hstory__media-wrap {
+      display: none;
+    }
+    .hstory__copy-wrap {
+      gap: 28px;
+      min-height: 0;
+    }
+    .hstory :global(.story__card) {
+      grid-area: auto;
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+  }
+</style>
