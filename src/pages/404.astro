@@ -35,28 +35,37 @@ const links = [
 
 <style>
   .nf {
-    margin-top: clamp(32px, 5vw, 56px);
-    border-top: var(--stroke-rule) solid var(--ink);
+    margin-top: clamp(28px, 4.5vw, 48px);
+    display: grid;
+    gap: 8px;
   }
   .nf a {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--divider);
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--surface-raised) 74%, var(--surface));
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem);
+    font-size: clamp(1.375rem, 1.1rem + 1.5vw, 2.25rem);
     letter-spacing: -0.03em;
     text-decoration: none;
+    transition:
+      transform 0.52s var(--spring-snappy),
+      background-color 0.28s var(--ease-in-out);
+  }
+  .nf a:hover {
+    background: var(--surface-raised);
+    transform: translateY(-2px);
   }
   .nf a :global(svg) {
     width: 22px;
     height: 22px;
-    transition: transform 0.25s var(--ease-out);
+    transition: transform 0.52s var(--spring-overshoot);
   }
   .nf a:hover :global(svg) {
-    transform: translateX(4px);
+    transform: translateX(5px);
   }
   .nf__choc {
     margin-top: 28px;

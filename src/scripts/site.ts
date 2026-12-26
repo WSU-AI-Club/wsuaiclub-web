@@ -123,13 +123,6 @@ const stories = Array.from(document.querySelectorAll<HTMLElement>('[data-story]'
   return { root, track, medias, cards, dots, progressBar, spring, lastActive: 0 };
 });
 
-const pinReveals = Array.from(document.querySelectorAll<HTMLElement>('[data-pin-reveal]')).map((root) => {
-  const track = root.querySelector<HTMLElement>('[data-pin-track]')!;
-  const items = Array.from(root.querySelectorAll<HTMLElement>('[data-pin-item]'));
-  const spring = createSpring(0, 145, 23);
-  return { root, track, items, spring };
-});
-
 const stackCards = Array.from(document.querySelectorAll<HTMLElement>('[data-stack-card]')).map((el) => ({
   el,
   spring: createSpring(0, 170, 24),
@@ -164,14 +157,6 @@ function updateScrollTargets() {
       const rect = st.track.getBoundingClientRect();
       const scrollable = Math.max(1, st.track.offsetHeight - (vh - headerH));
       st.spring.target = Math.min(1, Math.max(0, (-rect.top + headerH) / scrollable));
-    }
-
-    for (const pr of pinReveals) {
-      const rect = pr.track.getBoundingClientRect();
-      // Start revealing as the pinned chapter rises into the bottom half of the viewport
-      const start = vh * 0.65;
-      const total = Math.max(1, pr.track.offsetHeight - (vh - headerH) + start * 0.55);
-      pr.spring.target = Math.min(1, Math.max(0, (start - rect.top) / total));
     }
 
     // Mobile sticky card deck: gently tuck cards back as the next card overlaps them
@@ -252,6 +237,7 @@ function tickSprings(now: number) {
       c.style.opacity = cOp.toFixed(3);
       c.style.transform = `translate3d(0, ${cY.toFixed(2)}px, 0)`;
       c.style.filter = cBlur > 0.05 ? `blur(${cBlur.toFixed(2)}px)` : 'none';
+      c.style.visibility = cOp > 0.01 ? 'visible' : 'hidden';
       c.style.pointerEvents = absD < 0.4 ? 'auto' : 'none';
       if (i === activeIdx) c.removeAttribute('aria-hidden');
       else c.setAttribute('aria-hidden', 'true');
@@ -264,22 +250,6 @@ function tickSprings(now: number) {
         dot.classList.toggle('is-active', isCurrent);
         dot.setAttribute('aria-selected', String(isCurrent));
       });
-    }
-  }
-
-  for (const pr of pinReveals) {
-    if (pr.spring.step(dt)) active = true;
-    const p = pr.spring.value;
-    const count = Math.max(1, pr.items.length);
-    for (let i = 0; i < count; i++) {
-      const start = i * 0.18;
-      const local = Math.min(1, Math.max(0, (p - start) / 0.48));
-      const eased = 1 - Math.pow(1 - local, 3);
-      const item = pr.items[i];
-      item.style.opacity = eased.toFixed(3);
-      item.style.transform = `translate3d(0, ${((1 - eased) * 32).toFixed(2)}px, 0) scale(${(0.97 + eased * 0.03).toFixed(4)})`;
-      const blur = (1 - eased) * 4;
-      item.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none';
     }
   }
 
@@ -310,7 +280,30 @@ window.addEventListener('scroll', updateScrollTargets, { passive: true });
 window.addEventListener('resize', updateScrollTargets, { passive: true });
 updateScrollTargets();
 reduced.addEventListener('change', () => {
-  if (!motionOK()) parallax.forEach((item) => item.el.style.removeProperty('transform'));
+  if (!motionOK()) {
+    parallax.forEach((item) => item.el.style.removeProperty('transform'));
+    heroRecedeInner?.style.removeProperty('transform');
+    heroRecedeInner?.style.removeProperty('opacity');
+    stackCards.forEach((sc) => {
+      sc.el.style.removeProperty('transform');
+      sc.el.style.removeProperty('filter');
+    });
+    stories.forEach((st) => {
+      st.medias.forEach((m) => {
+        m.style.removeProperty('opacity');
+        m.style.removeProperty('transform');
+        m.style.removeProperty('z-index');
+      });
+      st.cards.forEach((c) => {
+        c.style.removeProperty('opacity');
+        c.style.removeProperty('transform');
+        c.style.removeProperty('filter');
+        c.style.removeProperty('visibility');
+        c.style.removeProperty('pointer-events');
+        c.removeAttribute('aria-hidden');
+      });
+    });
+  }
   revealables.forEach((el) => el.classList.add('is-in', 'is-done'));
 });
 
