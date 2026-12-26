@@ -102,9 +102,24 @@ const current = (href: string) => (!href.includes('#') && path === href ? 'page'
     backdrop-filter: saturate(1.6) blur(16px);
     border-bottom: 1px solid color-mix(in srgb, var(--line) 0%, transparent);
     transition:
-      height 0.35s var(--ease-out),
-      border-color 0.35s,
-      background-color 0.35s;
+      height 0.44s var(--ease-in-out),
+      border-color 0.36s var(--ease-in-out),
+      background-color 0.36s var(--ease-in-out);
+  }
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 2px;
+    background: var(--spark);
+    transform-origin: left center;
+    transform: scaleX(var(--scroll-p, 0));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.32s var(--ease-in-out);
+  }
+  .site-header.is-compact::after {
+    opacity: 0.9;
   }
   .site-header.is-compact {
     height: var(--header-compact);
@@ -123,7 +138,7 @@ const current = (href: string) => (!href.includes('#') && path === href ? 'page'
   }
   .site-header__home :global(.site-header__logo) {
     width: 138px;
-    transition: width 0.35s var(--ease-out);
+    transition: width 0.44s var(--ease-in-out);
   }
   .is-compact .site-header__home :global(.site-header__logo) {
     width: 124px;
@@ -160,6 +175,15 @@ const current = (href: string) => (!href.includes('#') && path === href ? 'page'
     border-radius: var(--radius-sm);
     background: transparent;
     color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 0.45s var(--spring-overshoot),
+      background-color 0.2s var(--ease-in-out);
+  }
+  .menu-btn:active,
+  .menu-btn.is-pressed {
+    transform: scale(0.88);
+    transition: transform 0.08s var(--ease-snappy);
   }
   .menu-btn svg {
     width: 20px;
@@ -178,7 +202,7 @@ const current = (href: string) => (!href.includes('#') && path === href ? 'page'
     stroke-linecap: round;
     transform-box: fill-box;
     transform-origin: center;
-    transition: transform 0.3s var(--ease-out);
+    transition: transform 0.52s var(--spring-overshoot);
   }
   /* ≡ folds into ✕ while the menu is open. */
   .menu-btn[aria-expanded='true'] .menu-btn__line--top {
@@ -221,21 +245,38 @@ const current = (href: string) => (!href.includes('#') && path === href ? 'page'
       var(--shadow-panel);
     visibility: hidden;
     opacity: 0;
-    transform: translateY(-8px);
+    transform-origin: top right;
+    transform: translate3d(0, -10px, 0) scale(0.93);
     transition:
-      opacity 0.18s ease,
-      transform 0.25s var(--ease-out),
-      visibility 0s linear 0.25s;
+      opacity 0.2s var(--ease-out),
+      transform 0.26s var(--ease-in-out),
+      visibility 0s linear 0.26s;
   }
   :global(.menu-open) .menu-panel {
     visibility: visible;
     opacity: 1;
-    transform: none;
+    transform: translate3d(0, 0, 0) scale(1);
     transition:
-      opacity 0.18s ease,
-      transform 0.25s var(--ease-out),
+      opacity 0.22s var(--ease-out),
+      transform 0.56s var(--spring-snappy),
       visibility 0s;
   }
+  .menu-panel li {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    transition:
+      opacity 0.2s var(--ease-out),
+      transform 0.4s var(--spring-snappy);
+  }
+  :global(.menu-open) .menu-panel li {
+    opacity: 1;
+    transform: none;
+  }
+  :global(.menu-open) .menu-panel li:nth-child(1) { transition-delay: 35ms; }
+  :global(.menu-open) .menu-panel li:nth-child(2) { transition-delay: 70ms; }
+  :global(.menu-open) .menu-panel li:nth-child(3) { transition-delay: 105ms; }
+  :global(.menu-open) .menu-panel li:nth-child(4) { transition-delay: 140ms; }
+  :global(.menu-open) .menu-panel li:nth-child(5) { transition-delay: 175ms; }
   .menu-panel ul {
     display: grid;
     gap: 2px;
@@ -252,6 +293,14 @@ const current = (href: string) => (!href.includes('#') && path === href ? 'page'
     letter-spacing: -0.01em;
     text-decoration: none;
     color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 0.45s var(--spring-snappy),
+      background-color 0.2s var(--ease-in-out);
+  }
+  .menu-panel__link:active {
+    transform: scale(0.975);
+    transition: transform 0.08s var(--ease-snappy);
   }
   .menu-panel__link:hover,
   .menu-panel__link:focus-visible {
@@ -289,18 +338,20 @@ const current = (href: string) => (!href.includes('#') && path === href ? 'page'
     position: fixed;
     inset: 0;
     z-index: 49;
-    background: color-mix(in srgb, var(--brand-black) 30%, transparent);
+    background: color-mix(in srgb, var(--brand-black) 32%, transparent);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
     visibility: hidden;
     opacity: 0;
     transition:
-      opacity 0.25s ease,
-      visibility 0s linear 0.25s;
+      opacity 0.32s var(--ease-in-out),
+      visibility 0s linear 0.32s;
   }
   :global(.menu-open) .menu-scrim {
     visibility: visible;
     opacity: 1;
     transition:
-      opacity 0.25s ease,
+      opacity 0.32s var(--ease-in-out),
       visibility 0s;
   }
   @media (min-width: 900px) {

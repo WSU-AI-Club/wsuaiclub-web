@@ -11,7 +11,28 @@
   --header-h: 68px;
   --header-compact: 56px;
   --section-y: clamp(72px, 10vw, 136px);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Apple-inspired motion vocabulary:
+     - --ease-out: velvety expo deceleration for gentle, clean landings
+     - --ease-in-out: slow -> fast -> slow for travel across the screen
+     - --ease-snappy: instant, zero-lag press/tap response
+     - --spring-*: true damped-harmonic spring curves (subtle overshoot + settle) */
+  --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring-snappy: linear(
+    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.041 21.8%,
+    1.045 24.4%, 1.028 30.2%, 1.003 38.4%, 0.996 46.2%, 1 65%, 1
+  );
+  --spring-bouncy: linear(
+    0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%,
+    0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.022 61%,
+    1.016 70%, 1.002 82%, 0.999 91%, 1
+  );
+  --spring-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring-gentle: linear(
+    0, 0.004, 0.016, 0.035, 0.063, 0.098, 0.141 13.6%, 0.25, 0.391, 0.563, 0.765,
+    0.922 41.7%, 0.985 48.2%, 1.014 55.4%, 1.022 62.6%, 1.014 72.1%, 1.004 83.2%, 1
+  );
   --shadow-lift: 0 1px 0 rgba(11, 11, 12, 0.05), 0 22px 44px -22px rgba(11, 11, 12, 0.42);
 }
 /* Recomputed on every themed element so it follows that section's ink. */
@@ -265,13 +286,22 @@ button {
   margin-bottom: clamp(32px, 5vw, 64px);
 }
 .sec-head__bar {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
   padding-bottom: 14px;
-  border-bottom: var(--stroke-rule) solid var(--ink);
+  border-bottom: var(--stroke-rule) solid transparent;
   margin-bottom: clamp(24px, 3.4vw, 40px);
+}
+.sec-head__bar::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(-1 * var(--stroke-rule)) 0;
+  height: var(--stroke-rule);
+  background: var(--ink);
+  transform-origin: left center;
 }
 .sec-head__body {
   display: grid;
@@ -309,30 +339,41 @@ button {
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  will-change: transform;
   transition:
-    transform 0.25s var(--ease-out),
-    box-shadow 0.25s var(--ease-out),
-    background-color 0.2s,
-    border-color 0.2s,
-    color 0.2s;
+    transform 0.52s var(--spring-snappy),
+    box-shadow 0.38s var(--ease-out),
+    background-color 0.24s var(--ease-in-out),
+    border-color 0.24s var(--ease-in-out),
+    color 0.24s var(--ease-in-out);
+}
+.btn:active,
+.btn.is-pressed {
+  transform: scale(0.955) translateY(0.5px);
+  transition:
+    transform 0.09s var(--ease-snappy),
+    box-shadow 0.09s var(--ease-snappy),
+    background-color 0.12s var(--ease-snappy);
 }
 .btn svg {
   width: 16px;
   height: 16px;
-  transition: transform 0.25s var(--ease-out);
+  transition: transform 0.55s var(--spring-overshoot);
 }
 .btn:hover svg {
-  transform: translateX(3px);
+  transform: translateX(4px);
 }
 .btn:hover svg.icon-ext {
-  transform: translate(2px, -2px);
+  transform: translate(3px, -3px);
 }
 .btn--primary {
   background: var(--ink);
   color: var(--surface);
 }
 .btn--primary:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-panel);
 }
 .btn--secondary {
@@ -342,6 +383,7 @@ button {
 }
 .btn--secondary:hover {
   border-color: var(--ink);
+  transform: translateY(-1.5px);
 }
 .btn--sm {
   min-height: 40px;
@@ -364,11 +406,11 @@ button {
 .more svg {
   width: 16px;
   height: 16px;
-  transition: transform 0.25s var(--ease-out);
+  transition: transform 0.5s var(--spring-overshoot);
 }
 .more span {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-  transition: background-size 0.35s var(--ease-out);
+  transition: background-size 0.42s var(--ease-in-out);
   padding-bottom: 2px;
 }
 .more:hover span,
@@ -378,10 +420,10 @@ a:hover .more span,
 }
 .more:hover svg,
 .card:hover .more svg {
-  transform: translateX(3px);
+  transform: translateX(4px);
 }
 .card:hover .more svg.icon-ext {
-  transform: translate(2px, -2px);
+  transform: translate(3px, -3px);
 }
 
 /* ── cards ──────────────────────────────────────────────────────────── */
@@ -397,15 +439,25 @@ a:hover .more span,
     var(--shadow-panel);
   overflow: hidden;
   isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
   transition:
-    transform 0.35s var(--ease-out),
-    box-shadow 0.35s var(--ease-out);
+    transform 0.58s var(--spring-snappy),
+    box-shadow 0.48s var(--ease-out);
 }
-.card:is(:hover, :focus-within) {
-  transform: translateY(-4px);
-  box-shadow:
-    0 0 0 1px var(--line-strong),
-    var(--shadow-lift);
+@media (hover: hover) {
+  .card:is(:hover, :focus-within) {
+    transform: translateY(-5px);
+    box-shadow:
+      0 0 0 1px var(--line-strong),
+      var(--shadow-lift);
+  }
+}
+.card:has(.stretch):active,
+.card.is-pressed {
+  transform: scale(0.982) translateY(0);
+  transition:
+    transform 0.1s var(--ease-snappy),
+    box-shadow 0.14s var(--ease-snappy);
 }
 .card__body {
   display: flex;
@@ -428,10 +480,10 @@ a:hover .more span,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.9s var(--ease-out);
+  transition: transform 0.95s var(--ease-in-out);
 }
 .card:hover .card__media img {
-  transform: scale(1.035);
+  transform: scale(1.045);
 }
 .card__foot {
   margin-top: auto;
@@ -585,21 +637,38 @@ a:hover .more span,
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {
     transition:
-      opacity 0.5s var(--ease-out) var(--d, 0ms),
-      transform 0.5s var(--ease-out) var(--d, 0ms),
-      box-shadow 0.6s var(--ease-out) var(--d, 0ms);
+      opacity 0.65s var(--ease-out) var(--d, 0ms),
+      transform 0.85s var(--spring-gentle) var(--d, 0ms),
+      filter 0.65s var(--ease-out) var(--d, 0ms),
+      box-shadow 0.7s var(--ease-out) var(--d, 0ms);
   }
   .js [data-reveal]:not(.is-in) {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translate3d(0, 30px, 0) scale(0.975);
+    filter: blur(2px);
+  }
+  .js .sec-head__bar[data-reveal]:not(.is-in),
+  .js .join-band__bar[data-reveal]:not(.is-in) {
+    transform: translate3d(0, 12px, 0);
+    filter: none;
+  }
+  .js .sec-head__bar[data-reveal]::after,
+  .js .join-band__bar[data-reveal]::after {
+    transform: scaleX(0);
+    transition: transform 0.85s var(--ease-in-out) calc(var(--d, 0ms) + 80ms);
+  }
+  .js .sec-head__bar[data-reveal].is-in::after,
+  .js .join-band__bar[data-reveal].is-in::after {
+    transform: scaleX(1);
   }
   .js .card[data-reveal]:not(.is-in) {
     box-shadow: 0 0 0 1px var(--line);
   }
   .js [data-reveal].is-done {
+    filter: none;
     transition:
-      transform 0.35s var(--ease-out),
-      box-shadow 0.35s var(--ease-out);
+      transform 0.58s var(--spring-snappy),
+      box-shadow 0.48s var(--ease-out);
   }
   /* If the motion script never runs, show everything after 4s. */
   .js:not(.motion-ready) [data-reveal]:not(.is-in) {
@@ -609,29 +678,44 @@ a:hover .more span,
     to {
       opacity: 1;
       transform: none;
+      filter: none;
     }
   }
 
-  /* Page-load entrance for above-the-fold copy: CSS only, so it also runs without JS. */
+  /* Page-load entrance for above-the-fold copy: springy, crisp settle. */
   .enter > * {
-    animation: enter 0.7s var(--ease-out) both;
+    animation:
+      enter-opacity 0.65s var(--ease-out) both,
+      enter-spring 0.9s var(--spring-gentle) both;
   }
   .enter > *:nth-child(2) {
-    animation-delay: 60ms;
+    animation-delay: 75ms, 75ms;
   }
   .enter > *:nth-child(3) {
-    animation-delay: 120ms;
+    animation-delay: 155ms, 155ms;
   }
   .enter > *:nth-child(4) {
-    animation-delay: 180ms;
+    animation-delay: 235ms, 235ms;
   }
   .enter > *:nth-child(5) {
-    animation-delay: 240ms;
+    animation-delay: 315ms, 315ms;
   }
-  @keyframes enter {
+  @keyframes enter-opacity {
     from {
       opacity: 0;
-      transform: translateY(16px);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+    }
+  }
+  @keyframes enter-spring {
+    from {
+      transform: translate3d(0, 24px, 0) scale(0.98);
+    }
+    to {
+      transform: translate3d(0, 0, 0) scale(1);
     }
   }
 }

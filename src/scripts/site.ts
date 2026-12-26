@@ -18,15 +18,49 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const motionOK = () => !reduced.matches;
 root.classList.add('motion-ready');
 
+/* ── damped-harmonic spring physics ─────────────────────────────────── */
+
+interface Spring {
+  value: number;
+  velocity: number;
+  target: number;
+  stiffness: number;
+  damping: number;
+  step(dt: number): boolean;
+}
+
+function createSpring(initial = 0, stiffness = 170, damping = 22): Spring {
+  return {
+    value: initial,
+    velocity: 0,
+    target: initial,
+    stiffness,
+    damping,
+    step(dt: number) {
+      const clamped = Math.min(dt, 0.05);
+      const force = -this.stiffness * (this.value - this.target);
+      const damp = -this.damping * this.velocity;
+      this.velocity += (force + damp) * clamped;
+      this.value += this.velocity * clamped;
+      if (Math.abs(this.velocity) < 0.0008 && Math.abs(this.target - this.value) < 0.0008) {
+        this.value = this.target;
+        this.velocity = 0;
+        return false;
+      }
+      return true;
+    },
+  };
+}
+
 /* ── scroll reveals ─────────────────────────────────────────────────── */
 
-const STAGGER = 60;
+const STAGGER = 75;
 
 function settle(el: HTMLElement, delay: number) {
   window.setTimeout(() => {
     el.classList.add('is-done');
     el.style.removeProperty('--d');
-  }, 600 + delay);
+  }, 920 + delay);
 }
 
 function reveal(el: HTMLElement, delay = 0) {
@@ -55,44 +89,104 @@ if (!motionOK() || !('IntersectionObserver' in window)) {
   revealables.forEach((el) => io.observe(el));
 }
 
-/* ── header compaction + parallax (one rAF-throttled scroll handler) ── */
+/* ── header compaction + spring scroll progress + spring parallax ───── */
 
 const header = document.querySelector<HTMLElement>('[data-header]');
-const parallax = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]'));
-let ticking = false;
+const parallax = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]')).map((el) => ({
+  el,
+  range: Number(el.dataset.parallax) || 36,
+  spring: createSpring(0, 120, 20),
+}));
+const scrollProgressSpring = createSpring(0, 160, 24);
+let springRaf = 0;
+let lastFrame = 0;
 
-function onScroll() {
+function updateScrollTargets() {
   const y = window.scrollY;
   header?.classList.toggle('is-compact', y > 40);
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  scrollProgressSpring.target = Math.min(1, Math.max(0, y / maxScroll));
+
   if (motionOK()) {
     const vh = window.innerHeight;
-    for (const el of parallax) {
-      const box = el.parentElement!.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > vh) continue;
-      // -1 when the frame's center is a viewport below center, +1 a viewport above.
+    for (const item of parallax) {
+      const box = item.el.parentElement!.getBoundingClientRect();
+      if (box.bottom < -vh * 0.25 || box.top > vh * 1.25) continue;
       const progress = (vh / 2 - (box.top + box.height / 2)) / vh;
-      const range = Number(el.dataset.parallax) || 36;
-      el.style.transform = `translate3d(0, ${(progress * range).toFixed(1)}px, 0) scale(1.1)`;
+      item.spring.target = progress * item.range;
     }
+    if (!springRaf) {
+      lastFrame = performance.now();
+      springRaf = requestAnimationFrame(tickSprings);
+    }
+  } else {
+    header?.style.setProperty('--scroll-p', scrollProgressSpring.target.toFixed(4));
   }
-  ticking = false;
 }
-window.addEventListener(
-  'scroll',
-  () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(onScroll);
-    }
-  },
-  { passive: true },
-);
-window.addEventListener('resize', () => requestAnimationFrame(onScroll), { passive: true });
-onScroll();
+
+function tickSprings(now: number) {
+  const dt = Math.max(0.001, (now - lastFrame) / 1000);
+  lastFrame = now;
+  let active = false;
+
+  if (scrollProgressSpring.step(dt)) active = true;
+  header?.style.setProperty('--scroll-p', scrollProgressSpring.value.toFixed(4));
+
+  for (const item of parallax) {
+    if (item.spring.step(dt)) active = true;
+    item.el.style.transform = `translate3d(0, ${item.spring.value.toFixed(2)}px, 0) scale(1.1)`;
+  }
+
+  if (active && motionOK()) {
+    springRaf = requestAnimationFrame(tickSprings);
+  } else {
+    springRaf = 0;
+  }
+}
+
+window.addEventListener('scroll', updateScrollTargets, { passive: true });
+window.addEventListener('resize', updateScrollTargets, { passive: true });
+updateScrollTargets();
 reduced.addEventListener('change', () => {
-  if (!motionOK()) parallax.forEach((el) => el.style.removeProperty('transform'));
+  if (!motionOK()) parallax.forEach((item) => item.el.style.removeProperty('transform'));
   revealables.forEach((el) => el.classList.add('is-in', 'is-done'));
 });
+
+/* ── tactile press-spring for touch & mouse + subtle magnetic hover ─── */
+
+if (motionOK()) {
+  const pressSelector = '.btn, .show__btn, .menu-btn, .card:has(.stretch)';
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      const target = (e.target as Element | null)?.closest<HTMLElement>(pressSelector);
+      if (!target) return;
+      target.classList.add('is-pressed');
+      const release = () => {
+        window.setTimeout(() => target.classList.remove('is-pressed'), 75);
+      };
+      window.addEventListener('pointerup', release, { once: true });
+      window.addEventListener('pointercancel', release, { once: true });
+    },
+    { passive: true },
+  );
+
+  // Subtle magnetic pull on desktop primary buttons (skipped on touch devices).
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('.btn--primary').forEach((btn) => {
+      btn.addEventListener('pointermove', (e) => {
+        if (btn.classList.contains('is-pressed')) return;
+        const rect = btn.getBoundingClientRect();
+        const dx = ((e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)) * 4;
+        const dy = ((e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)) * 3;
+        btn.style.transform = `translate3d(${dx.toFixed(2)}px, ${(dy - 2).toFixed(2)}px, 0)`;
+      });
+      btn.addEventListener('pointerleave', () => {
+        btn.style.removeProperty('transform');
+      });
+    });
+  }
+}
 
 /* ── phone menu (a panel under the header) ──────────────────────────── */
 /* The menu button toggles the panel; the page stays in view, dimmed and
@@ -206,6 +300,7 @@ function initSlideshow(root: HTMLElement) {
   const toggle = root.querySelector<HTMLButtonElement>('[data-show-toggle]');
   const counter = root.querySelector<HTMLElement>('[data-show-current]');
   const frame = root.querySelector<HTMLElement>('[data-show-frame]');
+  const progressBar = root.querySelector<HTMLElement>('[data-show-progress]');
   if (slides.length < 2 || !toggle) return;
   const interval = Number(root.dataset.interval) || 4000;
   let index = 0;
@@ -217,6 +312,15 @@ function initSlideshow(root: HTMLElement) {
   let timer = 0;
 
   const load = (i: number) => slides[i].classList.add('is-loaded');
+  const restartProgress = (run: boolean) => {
+    if (!progressBar) return;
+    progressBar.style.transition = 'none';
+    progressBar.style.transform = 'scaleX(0)';
+    if (!run || !motionOK()) return;
+    void progressBar.offsetWidth;
+    progressBar.style.transition = `transform ${interval}ms cubic-bezier(0.35, 0, 0.25, 1)`;
+    progressBar.style.transform = 'scaleX(1)';
+  };
   const render = () => {
     root.toggleAttribute('data-paused', userPaused);
     toggle.setAttribute('aria-label', (userPaused ? toggle.dataset.labelPlay : toggle.dataset.labelPause) || '');
@@ -224,9 +328,10 @@ function initSlideshow(root: HTMLElement) {
     frame?.setAttribute('aria-live', userPaused ? 'polite' : 'off');
   };
 
-  function go(target: number) {
+  function go(target: number, dir?: 'next' | 'prev') {
     const i = (target + slides.length) % slides.length;
     if (i === index) return;
+    root.dataset.dir = dir ?? (target > index ? 'next' : 'prev');
     const mine = ++seq;
     load(i);
     const img = slides[i].querySelector('img');
@@ -249,7 +354,9 @@ function initSlideshow(root: HTMLElement) {
   const playing = () => !userPaused && !hovering && !focused && onscreen && !document.hidden;
   function schedule() {
     window.clearTimeout(timer);
-    if (playing()) timer = window.setTimeout(() => (go(index + 1), schedule()), interval);
+    const run = playing();
+    restartProgress(run);
+    if (run) timer = window.setTimeout(() => (go(index + 1, 'next'), schedule()), interval);
   }
 
   toggle.addEventListener('click', () => {
@@ -257,8 +364,59 @@ function initSlideshow(root: HTMLElement) {
     render();
     schedule();
   });
-  root.querySelector('[data-show-prev]')?.addEventListener('click', () => (go(index - 1), schedule()));
-  root.querySelector('[data-show-next]')?.addEventListener('click', () => (go(index + 1), schedule()));
+  root.querySelector('[data-show-prev]')?.addEventListener('click', () => (go(index - 1, 'prev'), schedule()));
+  root.querySelector('[data-show-next]')?.addEventListener('click', () => (go(index + 1, 'next'), schedule()));
+
+  // Touch swipe with real-time rubber-band drag + spring snap-back.
+  if (frame && motionOK()) {
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+    let dx = 0;
+
+    frame.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        dx = 0;
+        dragging = true;
+        frame.style.transition = 'none';
+      },
+      { passive: true },
+    );
+    frame.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!dragging || e.touches.length !== 1) return;
+        const mx = e.touches[0].clientX - startX;
+        const my = e.touches[0].clientY - startY;
+        if (Math.abs(my) > Math.abs(mx) && Math.abs(dx) < 8) {
+          dragging = false;
+          return;
+        }
+        dx = mx;
+        // Soft rubber-band resistance
+        const damped = Math.sign(dx) * Math.min(48, Math.pow(Math.abs(dx), 0.82));
+        frame.style.transform = `translate3d(${damped.toFixed(1)}px, 0, 0)`;
+      },
+      { passive: true },
+    );
+    const finishSwipe = () => {
+      if (!dragging) return;
+      dragging = false;
+      frame.style.transition = 'transform 0.56s var(--spring-snappy)';
+      frame.style.transform = 'translate3d(0, 0, 0)';
+      if (Math.abs(dx) > 42) {
+        go(index + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev');
+        schedule();
+      }
+      dx = 0;
+    };
+    frame.addEventListener('touchend', finishSwipe, { passive: true });
+    frame.addEventListener('touchcancel', finishSwipe, { passive: true });
+  }
   root.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();

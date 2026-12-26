@@ -66,6 +66,9 @@ const total = String(photos.length).padStart(2, '0');
         <p class="show__count" aria-hidden="true">
           <span data-show-current>01</span> / {total}
         </p>
+        <div class="show__progress" aria-hidden="true">
+          <span class="show__progress-fill" data-show-progress />
+        </div>
         <div class="show__nav">
           <button class="show__btn show__btn--prev" type="button" data-show-prev aria-label={t.prev}>
             <Icon name="arrow" />
@@ -86,23 +89,36 @@ const total = String(photos.length).padStart(2, '0');
     border-radius: var(--radius-md);
     background: var(--surface-sunk);
     isolation: isolate;
+    touch-action: pan-y;
   }
   .show__frame {
     position: absolute;
     inset: 0;
+    will-change: transform;
   }
   .show__slide {
     position: absolute;
     inset: 0;
     display: none;
     opacity: 0;
-    transition: opacity 0.9s ease;
+    transform: translate3d(0, 0, 0) scale(1.03);
+    transition:
+      opacity 0.78s var(--ease-in-out),
+      transform 0.88s var(--ease-in-out);
+    will-change: opacity, transform;
+  }
+  .show[data-dir='next'] .show__slide:not(.is-active) {
+    transform: translate3d(28px, 0, 0) scale(1.035);
+  }
+  .show[data-dir='prev'] .show__slide:not(.is-active) {
+    transform: translate3d(-28px, 0, 0) scale(1.035);
   }
   .show__slide.is-loaded {
     display: block;
   }
   .show__slide.is-active {
     opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
     z-index: 1;
   }
   .show__slide :global(img) {
@@ -112,12 +128,15 @@ const total = String(photos.length).padStart(2, '0');
   }
   @media (prefers-reduced-motion: no-preference) {
     .show__slide.is-active :global(img) {
-      animation: show-settle 6s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: show-settle 6.4s var(--ease-out) both;
     }
   }
   @keyframes show-settle {
     from {
-      transform: scale(1.05);
+      transform: scale(1.055);
+    }
+    to {
+      transform: scale(1);
     }
   }
   /* Scrim under the controls: ivory type always sits on a dark ground. */
@@ -154,15 +173,25 @@ const total = String(photos.length).padStart(2, '0');
     border: 1px solid rgba(245, 242, 234, 0.55);
     background: rgba(11, 11, 12, 0.45);
     color: var(--brand-ivory);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    -webkit-tap-highlight-color: transparent;
     transition:
-      background-color 0.2s,
-      border-color 0.2s;
+      transform 0.5s var(--spring-overshoot),
+      background-color 0.24s var(--ease-in-out),
+      border-color 0.24s var(--ease-in-out);
   }
-  .show__btn:hover {
-    background: rgba(11, 11, 12, 0.7);
-    border-color: var(--brand-ivory);
+  @media (hover: hover) {
+    .show__btn:hover {
+      background: rgba(11, 11, 12, 0.72);
+      border-color: var(--brand-ivory);
+      transform: scale(1.08);
+    }
+  }
+  .show__btn:active,
+  .show__btn.is-pressed {
+    transform: scale(0.88);
+    transition: transform 0.08s var(--ease-snappy);
   }
   .show__btn:focus-visible {
     outline: 2px solid var(--brand-gold);
@@ -190,6 +219,22 @@ const total = String(photos.length).padStart(2, '0');
     font-size: 12px;
     letter-spacing: 0.08em;
     font-variant-numeric: tabular-nums;
+  }
+  .show__progress {
+    flex: 1;
+    max-width: 96px;
+    height: 2px;
+    border-radius: 999px;
+    background: rgba(245, 242, 234, 0.28);
+    overflow: hidden;
+  }
+  .show__progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--brand-gold);
+    transform-origin: left center;
+    transform: scaleX(0);
   }
   .show__nav {
     margin-left: auto;

@@ -105,13 +105,14 @@ import Photo from './Photo.astro';
     box-shadow: 0 0 0 1px var(--line-strong);
     color: var(--ink);
     transition:
-      background-color 0.25s,
-      color 0.25s,
-      transform 0.35s var(--ease-out);
+      background-color 0.28s var(--ease-in-out),
+      color 0.28s var(--ease-in-out),
+      transform 0.56s var(--spring-overshoot);
   }
-  .format:hover .format__go {
+  .format:hover .format__go,
+  .format:active .format__go {
     background: var(--ink);
     color: var(--surface-raised);
-    transform: translateX(2px);
+    transform: translateX(3px) scale(1.1);
   }
 </style>

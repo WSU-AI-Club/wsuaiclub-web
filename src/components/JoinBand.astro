@@ -24,9 +24,18 @@ const t = copy.joinBand;
 
 <style>
   .join-band__bar {
+    position: relative;
     padding-bottom: 14px;
-    border-bottom: var(--stroke-rule) solid var(--ink);
+    border-bottom: var(--stroke-rule) solid transparent;
     margin-bottom: clamp(28px, 4vw, 48px);
+  }
+  .join-band__bar::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 calc(-1 * var(--stroke-rule)) 0;
+    height: var(--stroke-rule);
+    background: var(--ink);
+    transform-origin: left center;
   }
   .join-band__grid {
     display: grid;

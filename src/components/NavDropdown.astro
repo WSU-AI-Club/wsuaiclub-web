@@ -95,7 +95,7 @@ const panelId = `${menu.id}-menu`;
     background: var(--ink);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 0.3s var(--ease-out);
+    transition: transform 0.38s var(--ease-in-out);
   }
   .nav-drop__link:hover::after,
   .nav-drop__trigger:hover::after,
@@ -108,7 +108,7 @@ const panelId = `${menu.id}-menu`;
     transform: scaleX(1);
   }
   .nav-drop__chev {
-    transition: transform 0.25s var(--ease-out);
+    transition: transform 0.48s var(--spring-overshoot);
   }
   .nav-drop__trigger[aria-expanded='true'] .nav-drop__chev {
     transform: rotate(180deg);
@@ -125,19 +125,20 @@ const panelId = `${menu.id}-menu`;
     padding-top: 6px;
     visibility: hidden;
     opacity: 0;
-    transform: translate(-50%, -6px);
+    transform-origin: top center;
+    transform: translate3d(-50%, -10px, 0) scale(0.95);
     transition:
-      opacity 0.18s ease,
-      transform 0.22s var(--ease-out),
-      visibility 0s linear 0.22s;
+      opacity 0.18s var(--ease-out),
+      transform 0.24s var(--ease-in-out),
+      visibility 0s linear 0.24s;
   }
   .nav-drop.is-open .nav-drop__panel {
     visibility: visible;
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translate3d(-50%, 0, 0) scale(1);
     transition:
-      opacity 0.18s ease,
-      transform 0.22s var(--ease-out),
+      opacity 0.2s var(--ease-out),
+      transform 0.52s var(--spring-snappy),
       visibility 0s;
   }
   @media (prefers-reduced-motion: reduce) {
