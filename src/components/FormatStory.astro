@@ -1,0 +1,293 @@
+---
+/**
+ * Pinned scrollytelling showcase for the 5 club formats on the home page.
+ * The outer track provides scroll runway while the inner stage pins to the
+ * viewport and smoothly cross-morphs photos and copy as you scroll.
+ * Falls back to a clean stacked list under reduced motion or without JS.
+ */
+import { copy, formats } from '../content/copy';
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+---
+
+<section class="story" data-theme="paper" data-story aria-labelledby="formats-title">
+  <div class="story__track" data-story-track style={`--steps: ${formats.length}`}>
+    <div class="story__pin">
+      <div class="container story__inner">
+        <header class="story__head">
+          <div class="story__head-top">
+            <p class="eyebrow">{copy.home.formats.eyebrow}</p>
+            <div class="story__dots" role="tablist" aria-label="Club formats">
+              {
+                formats.map((f, i) => (
+                  <button
+                    class:list={['story__dot', i === 0 && 'is-active']}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === 0 ? 'true' : 'false'}
+                    aria-label={`${i + 1}: ${f.eyebrow}`}
+                    data-story-dot={i}
+                  />
+                ))
+              }
+            </div>
+          </div>
+          <h2 class="headline story__headline" id="formats-title">{copy.home.formats.headline}</h2>
+        </header>
+
+        <div class="story__stage">
+          <div class="story__media-wrap">
+            {
+              formats.map((f, i) => (
+                <div class:list={['story__media', i === 0 && 'is-active']} data-story-media={i}>
+                  <Photo
+                    name={f.photo}
+                    decorative
+                    sizes="(min-width: 1440px) 620px, (min-width: 1024px) 48vw, calc(100vw - 32px)"
+                    widths={[480, 720, 1080, 1440]}
+                  />
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="story__copy-wrap">
+            {
+              formats.map((f, i) => (
+                <article
+                  class:list={['story__card', i === 0 && 'is-active']}
+                  data-story-card={i}
+                  aria-hidden={i === 0 ? undefined : 'true'}
+                >
+                  <div class="story__meta">
+                    <span class="eyebrow">{f.eyebrow}</span>
+                    <span class="eyebrow story__num">{String(i + 1).padStart(2, '0')} / {String(formats.length).padStart(2, '0')}</span>
+                  </div>
+                  <h3 class="title title--lg story__title">{f.title}</h3>
+                  <p class="body-lg story__body">{f.body}</p>
+                  <p class="story__cta">
+                    <a class="more" href={f.href}>
+                      <span>Explore {f.eyebrow.toLowerCase()}</span>
+                      <Icon name="arrow" />
+                    </a>
+                  </p>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="story__progress" aria-hidden="true">
+          <span class="story__progress-fill" data-story-progress />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .story {
+    position: relative;
+    padding-block: clamp(32px, 5vw, 56px);
+  }
+  .story__track {
+    position: relative;
+    height: calc(var(--steps, 5) * 68svh);
+  }
+  .story__pin {
+    position: sticky;
+    top: var(--header-compact);
+    height: calc(100svh - var(--header-compact));
+    display: flex;
+    align-items: center;
+  }
+  .story__inner {
+    display: grid;
+    gap: clamp(16px, 2.6vh, 28px);
+    padding-block: clamp(12px, 2vh, 24px);
+  }
+  .story__head {
+    display: grid;
+    gap: 8px;
+  }
+  .story__head-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .story__headline {
+    font-size: clamp(1.75rem, 1.1rem + 2.4vw, 3rem);
+  }
+
+  /* Apple-style morphing pill indicators */
+  .story__dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .story__dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 22%, transparent);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      width 0.5s var(--spring-snappy),
+      background-color 0.32s var(--ease-in-out),
+      transform 0.35s var(--spring-overshoot);
+  }
+  .story__dot:active {
+    transform: scale(0.85);
+  }
+  .story__dot.is-active {
+    width: 24px;
+    background: var(--ink);
+  }
+
+  .story__stage {
+    display: grid;
+    gap: clamp(18px, 2.8vh, 32px);
+    align-items: center;
+  }
+  @media (min-width: 960px) {
+    .story__stage {
+      grid-template-columns: minmax(0, 6.2fr) minmax(0, 5.8fr);
+      gap: 56px;
+    }
+  }
+
+  /* Photo stage: warm ivory edge blend, zero hard box */
+  .story__media-wrap {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--surface);
+    isolation: isolate;
+    box-shadow: 0 20px 48px -28px rgba(11, 11, 12, 0.24);
+  }
+  .story__media-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: inset 0 0 34px 10px color-mix(in srgb, var(--surface) 58%, transparent);
+    background: radial-gradient(ellipse 92% 92% at 50% 50%, transparent 66%, color-mix(in srgb, var(--surface) 38%, transparent) 100%);
+  }
+  @media (min-width: 960px) {
+    .story__media-wrap {
+      aspect-ratio: 5 / 4;
+      max-height: 58svh;
+    }
+  }
+  .story__media {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.06);
+    will-change: opacity, transform;
+  }
+  .story__media.is-active {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 1;
+  }
+  .story__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.95) contrast(1.01) sepia(0.04);
+  }
+
+  /* Copy stage: overlapping cards that glide smoothly in place */
+  .story__copy-wrap {
+    position: relative;
+    display: grid;
+    min-height: 180px;
+  }
+  .story__card {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 12px;
+    align-content: center;
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+  .story__card.is-active {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+  }
+  .story__meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .story__num {
+    opacity: 0.6;
+  }
+  .story__body {
+    color: var(--ink-muted);
+    max-width: 34ch;
+  }
+  .story__cta {
+    margin-top: 4px;
+  }
+
+  /* Subtle continuous story progress hairline */
+  .story__progress {
+    height: 2px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
+    overflow: hidden;
+  }
+  .story__progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--spark);
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+  }
+
+  /* Reduced motion / no-JS fallback: clean stacked list */
+  @media (prefers-reduced-motion: reduce) {
+    .story__track {
+      height: auto;
+    }
+    .story__pin {
+      position: static;
+      height: auto;
+    }
+    .story__dots,
+    .story__progress {
+      display: none;
+    }
+    .story__stage {
+      grid-template-columns: 1fr;
+    }
+    .story__media-wrap {
+      display: none;
+    }
+    .story__copy-wrap {
+      display: grid;
+      gap: 24px;
+      min-height: 0;
+    }
+    .story__card {
+      grid-area: auto;
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+  }
+</style>

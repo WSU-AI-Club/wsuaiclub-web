@@ -97,6 +97,32 @@ const parallax = Array.from(document.querySelectorAll<HTMLElement>('[data-parall
   range: Number(el.dataset.parallax) || 36,
   spring: createSpring(0, 120, 20),
 }));
+const heroRecedeSection = document.querySelector<HTMLElement>('[data-hero-recede]');
+const heroRecedeInner = document.querySelector<HTMLElement>('[data-hero-recede-inner]');
+const heroRecedeSpring = createSpring(0, 150, 24);
+
+const stories = Array.from(document.querySelectorAll<HTMLElement>('[data-story]')).map((root) => {
+  const track = root.querySelector<HTMLElement>('[data-story-track]')!;
+  const medias = Array.from(root.querySelectorAll<HTMLElement>('[data-story-media]'));
+  const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-story-card]'));
+  const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-story-dot]'));
+  const progressBar = root.querySelector<HTMLElement>('[data-story-progress]');
+  const spring = createSpring(0, 145, 23);
+
+  dots.forEach((dot, idx) => {
+    dot.addEventListener('click', () => {
+      if (medias.length < 2) return;
+      const top = track.getBoundingClientRect().top + window.scrollY;
+      const headerH = 56;
+      const scrollable = Math.max(1, track.offsetHeight - (window.innerHeight - headerH));
+      const targetY = top - headerH + (idx / (medias.length - 1)) * scrollable;
+      window.scrollTo({ top: targetY, behavior: motionOK() ? 'smooth' : 'auto' });
+    });
+  });
+
+  return { root, track, medias, cards, dots, progressBar, spring, lastActive: 0 };
+});
+
 const scrollProgressSpring = createSpring(0, 160, 24);
 let springRaf = 0;
 let lastFrame = 0;
@@ -115,6 +141,19 @@ function updateScrollTargets() {
       const progress = (vh / 2 - (box.top + box.height / 2)) / vh;
       item.spring.target = progress * item.range;
     }
+
+    if (heroRecedeSection) {
+      const h = Math.max(1, heroRecedeSection.offsetHeight);
+      heroRecedeSpring.target = Math.min(1, Math.max(0, y / (h * 0.95)));
+    }
+
+    const headerH = 56;
+    for (const st of stories) {
+      const rect = st.track.getBoundingClientRect();
+      const scrollable = Math.max(1, st.track.offsetHeight - (vh - headerH));
+      st.spring.target = Math.min(1, Math.max(0, (-rect.top + headerH) / scrollable));
+    }
+
     if (!springRaf) {
       lastFrame = performance.now();
       springRaf = requestAnimationFrame(tickSprings);
@@ -135,6 +174,62 @@ function tickSprings(now: number) {
   for (const item of parallax) {
     if (item.spring.step(dt)) active = true;
     item.el.style.transform = `translate3d(0, ${item.spring.value.toFixed(2)}px, 0) scale(1.1)`;
+  }
+
+  if (heroRecedeInner) {
+    if (heroRecedeSpring.step(dt)) active = true;
+    const p = heroRecedeSpring.value;
+    const scale = 1 - p * 0.04;
+    const ty = p * 22;
+    const op = 1 - p * 0.55;
+    heroRecedeInner.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+    heroRecedeInner.style.opacity = op.toFixed(3);
+  }
+
+  for (const st of stories) {
+    if (st.spring.step(dt)) active = true;
+    const p = st.spring.value;
+    const n = st.medias.length;
+    if (n < 2) continue;
+    const f = p * (n - 1);
+    const activeIdx = Math.round(f);
+
+    if (st.progressBar) {
+      st.progressBar.style.transform = `scaleX(${p.toFixed(4)})`;
+    }
+
+    for (let i = 0; i < n; i++) {
+      const d = f - i;
+      const absD = Math.abs(d);
+      const clampedD = Math.max(-1, Math.min(1, -d));
+
+      const m = st.medias[i];
+      const mOp = Math.max(0, Math.min(1, 1 - absD * 1.12));
+      const mScale = 1 + clampedD * 0.055;
+      m.style.opacity = mOp.toFixed(3);
+      m.style.transform = `scale(${mScale.toFixed(4)})`;
+      m.style.zIndex = String(Math.round(mOp * 10));
+
+      const c = st.cards[i];
+      const cOp = Math.max(0, Math.min(1, 1 - absD * 1.65));
+      const cY = clampedD * 26;
+      const cBlur = absD > 0.1 ? Math.min(4, (absD - 0.1) * 5) : 0;
+      c.style.opacity = cOp.toFixed(3);
+      c.style.transform = `translate3d(0, ${cY.toFixed(2)}px, 0)`;
+      c.style.filter = cBlur > 0.05 ? `blur(${cBlur.toFixed(2)}px)` : 'none';
+      c.style.pointerEvents = absD < 0.4 ? 'auto' : 'none';
+      if (i === activeIdx) c.removeAttribute('aria-hidden');
+      else c.setAttribute('aria-hidden', 'true');
+    }
+
+    if (activeIdx !== st.lastActive) {
+      st.lastActive = activeIdx;
+      st.dots.forEach((dot, j) => {
+        const isCurrent = j === activeIdx;
+        dot.classList.toggle('is-active', isCurrent);
+        dot.setAttribute('aria-selected', String(isCurrent));
+      });
+    }
   }
 
   if (active && motionOK()) {

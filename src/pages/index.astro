@@ -1,5 +1,5 @@
 ---
-import FormatCards from '../components/FormatCards.astro';
+import FormatStory from '../components/FormatStory.astro';
 import Hackathons from '../components/Hackathons.astro';
 import Icon from '../components/Icon.astro';
 import JoinBand from '../components/JoinBand.astro';
@@ -28,8 +28,8 @@ const jsonLd = {
 ---
 
 <Base title={copy.meta.home.title} description={copy.meta.home.description} path="/" jsonLd={jsonLd}>
-  <section class="hero" data-theme="paper" aria-labelledby="hero-title">
-    <div class="container hero__grid">
+  <section class="hero" data-theme="paper" data-hero-recede aria-labelledby="hero-title">
+    <div class="container hero__grid" data-hero-recede-inner>
       <div class="hero__copy enter">
         <p class="eyebrow kicker"><Spark />{h.hero.eyebrow}</p>
         <h1 class="display hero__title" id="hero-title">{h.hero.headline}</h1>
@@ -50,16 +50,11 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="section" data-theme="paper" aria-labelledby="formats-title">
-    <div class="container">
-      <SectionHead eyebrow={h.formats.eyebrow} index="01 / 02" headline={h.formats.headline} lede={h.formats.lede} id="formats-title" />
-      <FormatCards />
-    </div>
-  </section>
+  <FormatStory />
 
-  <section class="section" data-theme="paper" aria-labelledby="hack-title">
+  <section class="section chapter-stone" data-theme="paper" aria-labelledby="hack-title">
     <div class="container">
-      <SectionHead eyebrow={h.hackathons.eyebrow} index="02 / 02" headline={h.hackathons.headline} lede={h.hackathons.lede} id="hack-title" />
+      <SectionHead eyebrow={h.hackathons.eyebrow} headline={h.hackathons.headline} lede={h.hackathons.lede} id="hack-title" />
       <Hackathons />
     </div>
   </section>
@@ -109,4 +104,15 @@ const jsonLd = {
     }
   }
 
+  /* Subtle warm-stone chapter shift so Hackathons reads as a distinct chapter without lines. */
+  .chapter-stone {
+    --surface: #ece7dc;
+    --surface-raised: #f5f2ea;
+    background-color: var(--surface);
+    border-radius: 28px 28px 0 0;
+  }
+  .hero__grid {
+    transform-origin: center top;
+    will-change: transform, opacity;
+  }
 </style>
