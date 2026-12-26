@@ -1,5 +1,5 @@
 ---
-import FormatCards from '../components/FormatCards.astro';
+import FormatStory from '../components/FormatStory.astro';
 import Hackathons from '../components/Hackathons.astro';
 import Icon from '../components/Icon.astro';
 import JoinBand from '../components/JoinBand.astro';
@@ -50,12 +50,9 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="section sheet sheet--linen" style="--z: 2" data-theme="paper" aria-labelledby="formats-title">
-    <div class="container">
-      <SectionHead eyebrow={h.formats.eyebrow} headline={h.formats.headline} lede={h.formats.lede} id="formats-title" />
-      <FormatCards />
-    </div>
-  </section>
+  <div class="sheet sheet--linen" style="--z: 2">
+    <FormatStory />
+  </div>
 
   <section class="section sheet sheet--stone" style="--z: 3" data-theme="paper" aria-labelledby="hack-title">
     <div class="container">
