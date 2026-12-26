@@ -68,7 +68,8 @@ const gallery = (Object.entries(e.gallery.captions) as [PhotoName, string][]).ma
           events.speakers.map((g, gi) => (
             <div class:list={['speakers__group', gi === 0 && 'speakers__group--lead']} data-reveal>
               <h3 class="eyebrow speakers__title">
-                {g.group} · {String(g.speakers.length).padStart(2, '0')}
+                <span>{g.group}</span>
+                <span class="speakers__count">{String(g.speakers.length).padStart(2, '0')}</span>
               </h3>
               <ul role="list">
                 {g.speakers.map((s) => (
@@ -178,14 +179,19 @@ const gallery = (Object.entries(e.gallery.captions) as [PhotoName, string][]).ma
     }
   }
   .speakers__title {
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--divider);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .speakers__count {
+    opacity: 0.65;
   }
   .speakers__row {
     display: grid;
     gap: 4px;
-    padding-block: 14px;
-    border-bottom: 1px solid var(--divider);
+    padding-block: 10px;
     align-content: start;
   }
   .speakers__name {

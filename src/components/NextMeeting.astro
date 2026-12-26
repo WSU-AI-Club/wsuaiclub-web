@@ -79,28 +79,12 @@ const t = copy.nextMeeting;
     --cols: 2;
   }
   .next__strip .strip__cell {
-    padding-bottom: 14px;
-  }
-  .next__strip .strip__cell:nth-child(odd) {
-    padding-left: 0;
-    border-left: 0;
-  }
-  .next__strip .strip__cell:nth-child(n + 3) {
-    padding-top: 14px;
-    border-top: 1px solid var(--divider);
+    padding: 0;
   }
   @media (min-width: 900px) {
     .next__strip {
       --cols: 4;
       grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr));
-    }
-    .next__strip .strip__cell:nth-child(odd):not(:first-child) {
-      padding-left: 16px;
-      border-left: 1px solid var(--divider);
-    }
-    .next__strip .strip__cell:nth-child(n + 3) {
-      padding-top: 14px;
-      border-top: 0;
     }
   }
   .next__empty {
@@ -108,8 +92,7 @@ const t = copy.nextMeeting;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 12px 24px;
-    padding-top: 14px;
-    border-top: var(--stroke-rule) solid var(--ink);
+    padding-top: 8px;
   }
   .next__empty[hidden] {
     display: none;

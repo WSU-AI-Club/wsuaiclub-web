@@ -31,14 +31,14 @@ const { idPrefix = 'format' } = Astro.props;
 
 <style>
   .flist {
-    border-top: 1px solid var(--divider);
+    display: grid;
+    gap: 24px;
   }
   .flist__item {
     display: grid;
     grid-template-columns: 40px minmax(0, 1fr);
     gap: 8px 16px;
-    padding-block: 24px;
-    border-bottom: 1px solid var(--divider);
+    padding-block: 8px;
   }
   .flist__index {
     padding-top: 1px;

@@ -120,7 +120,7 @@ export const copy = {
 
   home: {
     hero: {
-      eyebrow: 'Wichita State · Student-led',
+      eyebrow: 'Wichita State University',
       headline: 'Hands-on AI at Wichita State',
       lede: 'A student-led club bridging the gap between industry and the classroom.',
       primary: 'Join AI Club',
@@ -260,7 +260,7 @@ export const copy = {
 
   events: {
     hero: {
-      eyebrow: 'Events · Fall 2026',
+      eyebrow: 'Events',
       headline: 'Weekly meetings at Woolsey Hall',
       lede: 'Students, faculty, alumni and the Wichita community are welcome. Each event lists its own date, time and place.',
       primary: 'Join AI Club',
@@ -294,12 +294,12 @@ export const copy = {
       eyebrow: 'Photos',
       headline: 'From recent meetings and events',
       captions: {
-        'chocolathon-parameters-talk': 'Chocolathon · Speaker session',
+        'chocolathon-parameters-talk': 'Chocolathon speaker session',
         'lovable-workshop': 'Lovable workshop',
         'chatterbox-demo': 'Chatterbox demo',
         'groover-labs-speaker': 'Speaker at Groover Labs',
         'glass-wall-visit': 'Industry visit',
-        'chocolathon-opening': 'Chocolathon · Opening',
+        'chocolathon-opening': 'Chocolathon opening',
         'student-led-workshop': 'Student-led workshop',
         'barton-atrium-group': 'Koch Atrium, Barton School',
       } as Partial<Record<PhotoName, string>>,

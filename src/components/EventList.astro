@@ -46,7 +46,8 @@ const typeLabel = copy.eventTypes;
                   )}
                 </h3>
                 <p class="data event__when">
-                  <time datetime={e.startsAt}>{e.timeLabel}</time> · {e.place}
+                  <time datetime={e.startsAt}>{e.timeLabel}</time>
+                  <span class="event__place">{e.place}</span>
                 </p>
                 {e.partner && (
                   <p class="event__led">
@@ -139,7 +140,13 @@ const typeLabel = copy.eventTypes;
     text-decoration-thickness: 1px;
   }
   .event__when {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
     color: var(--ink-muted);
+  }
+  .event__place {
+    opacity: 0.85;
   }
   .event__led {
     font-size: 15px;

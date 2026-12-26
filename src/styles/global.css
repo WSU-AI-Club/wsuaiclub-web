@@ -10,7 +10,7 @@
   --max: 1296px;
   --header-h: 68px;
   --header-compact: 56px;
-  --section-y: clamp(72px, 10vw, 136px);
+  --section-y: clamp(64px, 8.5vw, 116px);
   /* Apple-inspired motion vocabulary:
      - --ease-out: velvety expo deceleration for gentle, clean landings
      - --ease-in-out: slow -> fast -> slow for travel across the screen
@@ -280,28 +280,17 @@ button {
   color: var(--spark);
 }
 
-/* ── section head: label row, 3px rule, headline + lede ─────────────── */
+/* ── section head: clean editorial lockup without heavy rules ───────── */
 
 .sec-head {
-  margin-bottom: clamp(32px, 5vw, 64px);
+  margin-bottom: clamp(28px, 4.2vw, 48px);
 }
 .sec-head__bar {
-  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
-  padding-bottom: 14px;
-  border-bottom: var(--stroke-rule) solid transparent;
-  margin-bottom: clamp(24px, 3.4vw, 40px);
-}
-.sec-head__bar::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 calc(-1 * var(--stroke-rule)) 0;
-  height: var(--stroke-rule);
-  background: var(--ink);
-  transform-origin: left center;
+  margin-bottom: clamp(10px, 1.6vw, 16px);
 }
 .sec-head__body {
   display: grid;
@@ -432,24 +421,22 @@ a:hover .more span,
   position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--surface-raised);
-  border-radius: var(--radius-md);
-  box-shadow:
-    0 0 0 1px var(--line),
-    var(--shadow-panel);
+  background: color-mix(in srgb, var(--surface-raised) 74%, var(--surface));
+  border-radius: 20px;
+  box-shadow: 0 10px 30px -18px rgba(11, 11, 12, 0.16);
   overflow: hidden;
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
   transition:
     transform 0.58s var(--spring-snappy),
-    box-shadow 0.48s var(--ease-out);
+    box-shadow 0.48s var(--ease-out),
+    background-color 0.35s var(--ease-in-out);
 }
 @media (hover: hover) {
   .card:is(:hover, :focus-within) {
     transform: translateY(-5px);
-    box-shadow:
-      0 0 0 1px var(--line-strong),
-      var(--shadow-lift);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-lift);
   }
 }
 .card:has(.stretch):active,
@@ -474,12 +461,22 @@ a:hover .more span,
 .card__media {
   position: relative;
   overflow: hidden;
-  background: var(--surface-sunk);
+  background: var(--surface);
+}
+.card__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  box-shadow: inset 0 0 24px 4px color-mix(in srgb, var(--surface) 42%, transparent);
+  background: linear-gradient(180deg, transparent 74%, color-mix(in srgb, var(--surface-raised) 55%, var(--surface)) 100%);
 }
 .card__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: saturate(0.95) contrast(1.01) sepia(0.04);
   transition: transform 0.95s var(--ease-in-out);
 }
 .card:hover .card__media img {
@@ -507,21 +504,20 @@ a:hover .more span,
   outline-offset: 3px;
 }
 
-/* ── data strip: the posts' label/value cells under a 3px rule ──────── */
+/* ── data strip: airy label/value grid without hard lines ───────────── */
 
 .strip {
-  border-top: var(--stroke-rule) solid var(--ink);
   display: grid;
   grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 16px 24px;
+  padding-top: 8px;
 }
 .strip__cell {
-  padding: 14px 16px 2px;
-  border-left: 1px solid var(--divider);
+  padding: 2px 0;
   min-width: 0;
 }
 .strip__cell:first-child {
   padding-left: 0;
-  border-left: 0;
 }
 .strip__value {
   margin-top: 6px;
@@ -537,32 +533,34 @@ a:hover .more span,
   }
   .strip--wrap .strip__cell:nth-child(3) {
     grid-column: 1 / -1;
-    padding-left: 0;
-    border-left: 0;
-    border-top: 1px solid var(--divider);
-    margin-top: 14px;
-  }
-  .strip--wrap .strip__cell:nth-child(4) {
-    border-top: 1px solid var(--divider);
-    margin-top: 14px;
   }
   .strip--wrap.strip--four .strip__cell:nth-child(3) {
     grid-column: auto;
   }
 }
 
-/* ── photos ─────────────────────────────────────────────────────────── */
+/* ── photos: softly blended into the warm paper background ──────────── */
 
 .photo-frame {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-md);
-  background: var(--surface-sunk);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.photo-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 26px 6px color-mix(in srgb, var(--surface) 46%, transparent);
 }
 .photo-frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: saturate(0.95) contrast(1.01) sepia(0.04);
 }
 /* <picture> wrappers from Photo.astro fill whatever frame they sit in. */
 .pic {
@@ -652,17 +650,8 @@ a:hover .more span,
     transform: translate3d(0, 12px, 0);
     filter: none;
   }
-  .js .sec-head__bar[data-reveal]::after,
-  .js .join-band__bar[data-reveal]::after {
-    transform: scaleX(0);
-    transition: transform 0.85s var(--ease-in-out) calc(var(--d, 0ms) + 80ms);
-  }
-  .js .sec-head__bar[data-reveal].is-in::after,
-  .js .join-band__bar[data-reveal].is-in::after {
-    transform: scaleX(1);
-  }
   .js .card[data-reveal]:not(.is-in) {
-    box-shadow: 0 0 0 1px var(--line);
+    box-shadow: 0 4px 16px -12px rgba(11, 11, 12, 0.08);
   }
   .js [data-reveal].is-done {
     filter: none;

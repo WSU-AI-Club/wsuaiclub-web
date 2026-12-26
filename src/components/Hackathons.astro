@@ -42,9 +42,9 @@ const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noop
           )
         )}
         <div class="card__body hack__body">
-          <p class="eyebrow">
-            {t.hosted}
-            {e.date && ` · ${longDate(e.date)}`}
+          <p class="eyebrow hack__eyebrow">
+            <span>{t.hosted}</span>
+            {e.date && <span class="hack__eyebrow-date">{longDate(e.date)}</span>}
           </p>
           <h3 class="title title--lg">
             {e.link ? (
@@ -90,9 +90,9 @@ const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noop
             </a>
           )}
           <div class="hack__partner-body">
-            <p class="eyebrow">
-              {t.partner}
-              {e.date && ` · ${longDate(e.date)}`}
+            <p class="eyebrow hack__eyebrow">
+              <span>{t.partner}</span>
+              {e.date && <span class="hack__eyebrow-date">{longDate(e.date)}</span>}
             </p>
             <h3 class="title">{e.title}</h3>
             {e.blurb && <p class="body">{e.blurb}</p>}
@@ -166,20 +166,21 @@ const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noop
       justify-content: center;
     }
   }
+  .hack__eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+  }
+  .hack__eyebrow-date {
+    opacity: 0.72;
+  }
   .hack__facts {
     --cols: 2;
     margin-top: 8px;
   }
   .hack__facts .strip__cell {
-    padding-bottom: 14px;
-  }
-  .hack__facts .strip__cell:nth-child(odd) {
-    padding-left: 0;
-    border-left: 0;
-  }
-  .hack__facts .strip__cell:nth-child(n + 3) {
-    padding-top: 14px;
-    border-top: 1px solid var(--divider);
+    padding: 0;
   }
 
   .hack__partner {
@@ -201,9 +202,9 @@ const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noop
     display: block;
     position: relative;
     z-index: 2;
-    border-radius: var(--radius-sm);
+    border-radius: 14px;
     overflow: hidden;
-    box-shadow: 0 0 0 1px var(--line);
+    box-shadow: 0 10px 26px -14px rgba(11, 11, 12, 0.22);
     max-width: 420px;
   }
   .hack__flyer :global(img) {
