@@ -14,7 +14,7 @@ interface Props {
 const { eyebrow, headline, lede, theme = 'paper', index } = Astro.props;
 ---
 
-<section class="page-hero" data-theme={theme} data-hero-recede>
+<section class="page-hero sheet-under" data-theme={theme} data-hero-recede>
   <div class="container page-hero__inner" data-hero-recede-inner>
     <div class="page-hero__bar enter">
       <p class="eyebrow kicker"><Spark />{eyebrow}</p>

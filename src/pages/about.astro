@@ -1,6 +1,6 @@
 ---
 import Avatar from '../components/Avatar.astro';
-import FormatStory from '../components/FormatStory.astro';
+import FormatList from '../components/FormatList.astro';
 import Icon from '../components/Icon.astro';
 import JoinBand from '../components/JoinBand.astro';
 import PageHero from '../components/PageHero.astro';
@@ -33,7 +33,7 @@ const heroPhotos: PhotoName[] = ['classroom-group', 'glass-wall-visit', 'chocola
     />
   </PageHero>
 
-  <section class="section" data-theme="paper" aria-labelledby="why-title">
+  <section class="section sheet sheet--linen" style="--z: 2" data-theme="paper" aria-labelledby="why-title">
     <div class="container">
       <SectionHead eyebrow={a.why.eyebrow} index="01" headline={a.why.headline} id="why-title" align="start">
         <div class="why__text">
@@ -63,9 +63,14 @@ const heroPhotos: PhotoName[] = ['classroom-group', 'glass-wall-visit', 'chocola
     </div>
   </section>
 
-  <FormatStory eyebrow={a.formats.eyebrow} headline={a.formats.headline} id="formats-title" />
+  <section class="section sheet sheet--paper" style="--z: 3" data-theme="paper" aria-labelledby="formats-title">
+    <div class="container">
+      <SectionHead eyebrow={a.formats.eyebrow} headline={a.formats.headline} id="formats-title" />
+      <FormatList idPrefix="about" />
+    </div>
+  </section>
 
-  <section class="section" data-theme="paper" id="partners" aria-labelledby="partnerships-title">
+  <section class="section sheet sheet--stone" style="--z: 4" data-theme="paper" id="partners" aria-labelledby="partnerships-title">
     <div class="container">
       <SectionHead eyebrow={a.partnerships.eyebrow} index="04" headline={a.partnerships.headline} id="partnerships-title" />
       <ul class="thanks" role="list">

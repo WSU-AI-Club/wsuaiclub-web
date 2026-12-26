@@ -11,7 +11,12 @@ import Photo from './Photo.astro';
 <ul class="formats" role="list">
   {
     formats.map((f, i) => (
-      <li class:list={['card', 'format', i < 2 && 'format--lead']} data-reveal>
+      <li
+        class:list={['card', 'format', i < 2 && 'format--lead']}
+        style={`--idx: ${i}`}
+        data-stack-card
+        data-reveal
+      >
         <div class="card__media format__media">
           <Photo
             name={f.photo}
@@ -39,7 +44,22 @@ import Photo from './Photo.astro';
 <style>
   .formats {
     display: grid;
-    gap: 16px;
+    gap: 20px;
+  }
+  /* Mobile: sticky stacking card deck — each card tucks gently beneath the next. */
+  @media (max-width: 639px) {
+    .format {
+      position: sticky;
+      top: calc(var(--header-compact) + 14px + var(--idx, 0) * 10px);
+      z-index: calc(1 + var(--idx, 0));
+      transform-origin: center top;
+      box-shadow: 0 -10px 28px -14px rgba(11, 11, 12, 0.16), 0 12px 30px -18px rgba(11, 11, 12, 0.18);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .format {
+      position: static;
+    }
   }
   @media (min-width: 640px) {
     .formats {

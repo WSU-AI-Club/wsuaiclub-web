@@ -1,8 +1,9 @@
 ---
-import FormatStory from '../components/FormatStory.astro';
-import HackathonStory from '../components/HackathonStory.astro';
+import FormatCards from '../components/FormatCards.astro';
+import Hackathons from '../components/Hackathons.astro';
 import Icon from '../components/Icon.astro';
 import JoinBand from '../components/JoinBand.astro';
+import SectionHead from '../components/SectionHead.astro';
 import Slideshow from '../components/Slideshow.astro';
 import Spark from '../components/Spark.astro';
 import { copy } from '../content/copy';
@@ -27,55 +28,54 @@ const jsonLd = {
 ---
 
 <Base title={copy.meta.home.title} description={copy.meta.home.description} path="/" jsonLd={jsonLd}>
-  <section class="hero" data-theme="paper" data-hero-recede aria-labelledby="hero-title">
-    <div class="hero__pin">
-      <div class="container hero__grid" data-hero-recede-inner>
-        <div class="hero__copy enter">
-          <p class="eyebrow kicker"><Spark />{h.hero.eyebrow}</p>
-          <h1 class="display hero__title" id="hero-title">{h.hero.headline}</h1>
-          <p class="lede">{h.hero.lede}</p>
-          <div class="btn-row">
-            <a class="btn btn--primary" href="/join">{h.hero.primary}<Icon name="arrow" /></a>
-            <a class="btn btn--secondary" href="/events">{h.hero.secondary}</a>
-          </div>
+  <section class="hero sheet-under" data-theme="paper" data-hero-recede aria-labelledby="hero-title">
+    <div class="container hero__grid" data-hero-recede-inner>
+      <div class="hero__copy enter">
+        <p class="eyebrow kicker"><Spark />{h.hero.eyebrow}</p>
+        <h1 class="display hero__title" id="hero-title">{h.hero.headline}</h1>
+        <p class="lede">{h.hero.lede}</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/join">{h.hero.primary}<Icon name="arrow" /></a>
+          <a class="btn btn--secondary" href="/events">{h.hero.secondary}</a>
         </div>
-        <Slideshow
-          class="hero__show"
-          photos={heroPhotos}
-          label={copy.slideshow.home}
-          priority
-          sizes="(min-width: 1440px) 624px, (min-width: 1024px) 46vw, calc(100vw - 32px)"
-          widths={[480, 640, 960, 1280, 1600]}
-        />
       </div>
+      <Slideshow
+        class="hero__show"
+        photos={heroPhotos}
+        label={copy.slideshow.home}
+        priority
+        sizes="(min-width: 1440px) 624px, (min-width: 1024px) 46vw, calc(100vw - 32px)"
+        widths={[480, 640, 960, 1280, 1600]}
+      />
     </div>
   </section>
 
-  <FormatStory />
+  <section class="section sheet sheet--linen" style="--z: 2" data-theme="paper" aria-labelledby="formats-title">
+    <div class="container">
+      <SectionHead eyebrow={h.formats.eyebrow} headline={h.formats.headline} lede={h.formats.lede} id="formats-title" />
+      <FormatCards />
+    </div>
+  </section>
 
-  <HackathonStory />
+  <section class="section sheet sheet--stone" style="--z: 3" data-theme="paper" aria-labelledby="hack-title">
+    <div class="container">
+      <SectionHead eyebrow={h.hackathons.eyebrow} headline={h.hackathons.headline} lede={h.hackathons.lede} id="hack-title" />
+      <Hackathons />
+    </div>
+  </section>
 
   <JoinBand />
 </Base>
 
 <style>
-  /* ── pinned hero stage: softly recedes as Chapter 1 takes over ── */
+  /* ── sticky hero sheet: stays anchored as Chapter 1 glides up over it ── */
   .hero {
-    position: relative;
-    min-height: 128svh;
-  }
-  .hero__pin {
-    position: sticky;
-    top: var(--header-compact);
-    min-height: calc(100svh - var(--header-compact));
-    display: flex;
-    align-items: center;
-    padding-block: clamp(20px, 4vw, 56px);
+    padding-block: clamp(28px, 5vw, 72px) clamp(48px, 7vw, 96px);
   }
   .hero__grid {
     display: grid;
     gap: 28px;
-    transform-origin: center center;
+    transform-origin: center top;
     will-change: transform, opacity;
   }
   .hero__copy {
@@ -107,15 +107,6 @@ const jsonLd = {
     .hero :global(.hero__show) {
       aspect-ratio: 5 / 4;
       max-height: 560px;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero {
-      min-height: 0;
-    }
-    .hero__pin {
-      position: static;
-      min-height: 0;
     }
   }
 </style>

@@ -130,6 +130,11 @@ const pinReveals = Array.from(document.querySelectorAll<HTMLElement>('[data-pin-
   return { root, track, items, spring };
 });
 
+const stackCards = Array.from(document.querySelectorAll<HTMLElement>('[data-stack-card]')).map((el) => ({
+  el,
+  spring: createSpring(0, 170, 24),
+}));
+
 const scrollProgressSpring = createSpring(0, 160, 24);
 let springRaf = 0;
 let lastFrame = 0;
@@ -167,6 +172,21 @@ function updateScrollTargets() {
       const start = vh * 0.65;
       const total = Math.max(1, pr.track.offsetHeight - (vh - headerH) + start * 0.55);
       pr.spring.target = Math.min(1, Math.max(0, (start - rect.top) / total));
+    }
+
+    // Mobile sticky card deck: gently tuck cards back as the next card overlaps them
+    const isPhone = window.innerWidth < 640;
+    for (let i = 0; i < stackCards.length; i++) {
+      const cur = stackCards[i];
+      const next = stackCards[i + 1];
+      if (!isPhone || !next) {
+        cur.spring.target = 0;
+        continue;
+      }
+      const curTop = cur.el.getBoundingClientRect().top;
+      const nextTop = next.el.getBoundingClientRect().top;
+      const overlap = Math.min(1, Math.max(0, 1 - (nextTop - curTop) / Math.max(1, cur.el.offsetHeight * 0.72)));
+      cur.spring.target = overlap;
     }
 
     if (!springRaf) {
@@ -260,6 +280,22 @@ function tickSprings(now: number) {
       item.style.transform = `translate3d(0, ${((1 - eased) * 32).toFixed(2)}px, 0) scale(${(0.97 + eased * 0.03).toFixed(4)})`;
       const blur = (1 - eased) * 4;
       item.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none';
+    }
+  }
+
+  for (const sc of stackCards) {
+    if (sc.spring.step(dt)) active = true;
+    if (sc.el.classList.contains('is-done')) {
+      const p = sc.spring.value;
+      if (p > 0.002) {
+        const scale = 1 - p * 0.055;
+        const dim = 1 - p * 0.14;
+        sc.el.style.transform = `scale(${scale.toFixed(4)})`;
+        sc.el.style.filter = `brightness(${dim.toFixed(3)})`;
+      } else if (sc.el.style.transform || sc.el.style.filter) {
+        sc.el.style.removeProperty('transform');
+        sc.el.style.removeProperty('filter');
+      }
     }
   }
 
