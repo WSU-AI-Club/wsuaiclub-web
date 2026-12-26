@@ -62,7 +62,7 @@ const gallery = (Object.entries(e.gallery.captions) as [PhotoName, string][]).ma
 
   <section class="section sheet sheet--paper" style="--z: 4" data-theme="paper" id="speakers" aria-labelledby="speakers-title">
     <div class="container">
-      <SectionHead eyebrow={e.speakers.eyebrow} index="04" headline={e.speakers.headline} lede={e.speakers.lede} id="speakers-title" />
+      <SectionHead eyebrow={e.speakers.eyebrow} headline={e.speakers.headline} lede={e.speakers.lede} id="speakers-title" />
       <div class="speakers">
         {
           events.speakers.map((g, gi) => (
@@ -106,9 +106,9 @@ const gallery = (Object.entries(e.gallery.captions) as [PhotoName, string][]).ma
     </div>
   </section>
 
-  <section class="section" data-theme="paper" id="photos" aria-labelledby="gallery-title">
+  <section class="section sheet sheet--linen" style="--z: 4" data-theme="paper" id="photos" aria-labelledby="gallery-title">
     <div class="container">
-      <SectionHead eyebrow={e.gallery.eyebrow} index="05" headline={e.gallery.headline} id="gallery-title" />
+      <SectionHead eyebrow={e.gallery.eyebrow} headline={e.gallery.headline} id="gallery-title" />
       <ul class="gallery" role="list">
         {
           gallery.map((g) => (

@@ -14,9 +14,9 @@ const people = advisoryBoard?.people ?? [];
 ---
 
 <Base title={copy.meta.board.title} description={copy.meta.board.description} path="/advisory-board">
-  <PageHero eyebrow={b.hero.eyebrow} headline={b.hero.headline} lede={b.hero.lede} index={`${String(people.length).padStart(2, '0')} members`} />
+  <PageHero eyebrow={b.hero.eyebrow} headline={b.hero.headline} lede={b.hero.lede} />
 
-  <section class="section section--tight" data-theme="paper" aria-label={b.hero.eyebrow}>
+  <section class="section section--tight sheet sheet--linen" style="--z: 2" data-theme="paper" aria-label={b.hero.eyebrow}>
     <div class="container">
       <PersonGrid>
         {people.map((p) => <PersonCard person={p} />)}
@@ -24,9 +24,9 @@ const people = advisoryBoard?.people ?? [];
     </div>
   </section>
 
-  <section class="section" data-theme="paper" aria-labelledby="board-contact-title">
+  <section class="section sheet sheet--paper" style="--z: 3" data-theme="paper" aria-labelledby="board-contact-title">
     <div class="container">
-      <SectionHead eyebrow={b.contact.eyebrow} index="01" headline={b.contact.headline} lede={b.contact.lede} id="board-contact-title">
+      <SectionHead eyebrow={b.contact.eyebrow} headline={b.contact.headline} lede={b.contact.lede} id="board-contact-title">
         <a class="btn btn--primary" href="/contact">{b.contact.cta}<Icon name="arrow" /></a>
       </SectionHead>
     </div>

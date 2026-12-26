@@ -207,10 +207,10 @@ button {
     position: static;
   }
 }
-.section[data-theme='paper'] + .section[data-theme='paper'],
-.section[data-theme='ink'] + .section[data-theme='ink'],
-.page-hero[data-theme='paper'] + .section[data-theme='paper'],
-.page-hero[data-theme='ink'] + .section[data-theme='ink'] {
+.section[data-theme='paper']:not(.sheet) + .section[data-theme='paper']:not(.sheet),
+.section[data-theme='ink']:not(.sheet) + .section[data-theme='ink']:not(.sheet),
+.page-hero[data-theme='paper'] + .section[data-theme='paper']:not(.sheet),
+.page-hero[data-theme='ink'] + .section[data-theme='ink']:not(.sheet) {
   padding-top: 0;
 }
 .stack > * + * {

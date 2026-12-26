@@ -35,7 +35,7 @@ const heroPhotos: PhotoName[] = ['classroom-group', 'glass-wall-visit', 'chocola
 
   <section class="section sheet sheet--linen" style="--z: 2" data-theme="paper" aria-labelledby="why-title">
     <div class="container">
-      <SectionHead eyebrow={a.why.eyebrow} index="01" headline={a.why.headline} id="why-title" align="start">
+      <SectionHead eyebrow={a.why.eyebrow} headline={a.why.headline} id="why-title" align="start">
         <div class="why__text">
           {a.why.body.map((p) => <p class="body-lg">{p}</p>)}
         </div>
@@ -43,10 +43,10 @@ const heroPhotos: PhotoName[] = ['classroom-group', 'glass-wall-visit', 'chocola
     </div>
   </section>
 
-  <section class="section" data-theme="paper" aria-labelledby="led-title">
+  <section class="section sheet sheet--paper" style="--z: 2" data-theme="paper" aria-labelledby="led-title">
     <div class="container led">
       <div class="led__text">
-        <SectionHead eyebrow={a.studentLed.eyebrow} index="02" headline={a.studentLed.headline} id="led-title" />
+        <SectionHead eyebrow={a.studentLed.eyebrow} headline={a.studentLed.headline} id="led-title" />
         <div class="stack" style="--stack:16px">
           {a.studentLed.body.map((p) => <p class="body-lg" data-reveal>{p}</p>)}
         </div>
@@ -63,7 +63,7 @@ const heroPhotos: PhotoName[] = ['classroom-group', 'glass-wall-visit', 'chocola
     </div>
   </section>
 
-  <section class="section sheet sheet--paper" style="--z: 3" data-theme="paper" aria-labelledby="formats-title">
+  <section class="section sheet sheet--linen" style="--z: 3" data-theme="paper" aria-labelledby="formats-title">
     <div class="container">
       <SectionHead eyebrow={a.formats.eyebrow} headline={a.formats.headline} id="formats-title" />
       <FormatList idPrefix="about" />
@@ -72,7 +72,7 @@ const heroPhotos: PhotoName[] = ['classroom-group', 'glass-wall-visit', 'chocola
 
   <section class="section sheet sheet--stone" style="--z: 4" data-theme="paper" id="partners" aria-labelledby="partnerships-title">
     <div class="container">
-      <SectionHead eyebrow={a.partnerships.eyebrow} index="04" headline={a.partnerships.headline} id="partnerships-title" />
+      <SectionHead eyebrow={a.partnerships.eyebrow} headline={a.partnerships.headline} id="partnerships-title" />
       <ul class="thanks" role="list">
         {
           a.partnerships.items.map((p) => (
@@ -92,9 +92,9 @@ const heroPhotos: PhotoName[] = ['classroom-group', 'glass-wall-visit', 'chocola
     </div>
   </section>
 
-  <section class="section" data-theme="paper" aria-labelledby="media-title">
+  <section class="section sheet sheet--paper" style="--z: 4" data-theme="paper" aria-labelledby="media-title">
     <div class="container">
-      <SectionHead eyebrow={a.media.eyebrow} index="05" headline={a.media.headline} id="media-title" />
+      <SectionHead eyebrow={a.media.eyebrow} headline={a.media.headline} id="media-title" />
       <div class="card media" data-reveal>
         <div class="media__mark">
           <Image src={dtmediaMark} alt={a.media.logoAlt} width={240} densities={[1, 2]} quality={90} loading="lazy" />
@@ -117,7 +117,7 @@ const heroPhotos: PhotoName[] = ['classroom-group', 'glass-wall-visit', 'chocola
     advisor && (
       <section class="section" data-theme="paper" aria-labelledby="advisor-title">
         <div class="container">
-          <SectionHead eyebrow={a.advisor.eyebrow} index="06" headline={a.advisor.headline} id="advisor-title" />
+          <SectionHead eyebrow={a.advisor.eyebrow} headline={a.advisor.headline} id="advisor-title" />
           <div class="advisor" data-reveal>
             <Avatar name={advisor.name} photo={advisor.photo} size={120} />
             <div class="advisor__text">

@@ -29,9 +29,9 @@ const socials = [
     </div>
   </PageHero>
 
-  <section class="section" data-theme="paper" aria-labelledby="topics-title">
+  <section class="section sheet sheet--linen" style="--z: 2" data-theme="paper" aria-labelledby="topics-title">
     <div class="container">
-      <SectionHead eyebrow={c.topics.eyebrow} index="01" headline={c.topics.headline} id="topics-title" />
+      <SectionHead eyebrow={c.topics.eyebrow} headline={c.topics.headline} id="topics-title" />
       <ul class="topics" role="list">
         {
           c.topics.items.map((t, i) => (
@@ -57,9 +57,9 @@ const socials = [
     </div>
   </section>
 
-  <section class="section" data-theme="paper" aria-labelledby="where-title">
+  <section class="section sheet sheet--paper" style="--z: 3" data-theme="paper" aria-labelledby="where-title">
     <div class="container">
-      <SectionHead eyebrow={c.where.eyebrow} index="02" headline={c.where.headline} lede={c.where.note} id="where-title">
+      <SectionHead eyebrow={c.where.eyebrow} headline={c.where.headline} lede={c.where.note} id="where-title">
         <a class="btn btn--secondary" href="/events">{c.where.cta}<Icon name="arrow" /></a>
       </SectionHead>
       <dl class="strip strip--wrap" data-reveal>
@@ -79,9 +79,9 @@ const socials = [
     </div>
   </section>
 
-  <section class="section" data-theme="paper" aria-labelledby="social-title">
+  <section class="section sheet sheet--stone" style="--z: 4" data-theme="paper" aria-labelledby="social-title">
     <div class="container">
-      <SectionHead eyebrow={c.social.eyebrow} index="03" headline={c.social.headline} id="social-title" />
+      <SectionHead eyebrow={c.social.eyebrow} headline={c.social.headline} id="social-title" />
       <ul class="socials" role="list">
         {
           socials.map((s) => (

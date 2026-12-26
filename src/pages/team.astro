@@ -22,48 +22,53 @@ const slug = (s: string) =>
 <Base title={copy.meta.team.title} description={copy.meta.team.description} path="/team">
   <PageHero eyebrow={t.hero.eyebrow} headline={t.hero.headline} lede={t.hero.lede} />
 
-  {
-    groups.map((g) => (
-      <section class="section section--tight team-group" data-theme="paper" aria-labelledby={`g-${slug(g.name)}`}>
-        <div class="container">
-          <div class="team-group__bar" data-reveal>
-            <h2 class="title title--lg" id={`g-${slug(g.name)}`}>
-              {g.name}
-            </h2>
-            <p class="eyebrow">
-              {g.people.length} {g.people.length === 1 ? 'person' : 'people'}
-            </p>
+  <div class="sheet sheet--linen team-sheet" style="--z: 2" data-theme="paper">
+    {
+      groups.map((g) => (
+        <section class="section section--tight team-group" aria-labelledby={`g-${slug(g.name)}`}>
+          <div class="container">
+            <div class="team-group__bar" data-reveal>
+              <h2 class="title title--lg" id={`g-${slug(g.name)}`}>
+                {g.name}
+              </h2>
+              <p class="eyebrow">
+                {g.people.length} {g.people.length === 1 ? 'person' : 'people'}
+              </p>
+            </div>
+            {g.note && (
+              <p class="lede team-group__note" data-reveal>
+                {g.note}
+              </p>
+            )}
+            <PersonGrid solo={g.people.length === 1}>
+              {g.people.map((p) => (
+                <PersonCard person={p} />
+              ))}
+            </PersonGrid>
           </div>
-          {g.note && (
-            <p class="lede team-group__note" data-reveal>
-              {g.note}
-            </p>
-          )}
-          <PersonGrid solo={g.people.length === 1}>
-            {g.people.map((p) => (
-              <PersonCard person={p} />
-            ))}
-          </PersonGrid>
-        </div>
-      </section>
-    ))
-  }
+        </section>
+      ))
+    }
 
-  <section class="section section--tight team-group" data-theme="paper">
-    <div class="container">
-      <p data-reveal>
-        <a class="btn btn--primary" href="/advisory-board">
-          {copy.board.teamLink}
-          <Icon name="arrow" />
-        </a>
-      </p>
-    </div>
-  </section>
+    <section class="section section--tight team-group">
+      <div class="container">
+        <p data-reveal>
+          <a class="btn btn--primary" href="/advisory-board">
+            {copy.board.teamLink}
+            <Icon name="arrow" />
+          </a>
+        </p>
+      </div>
+    </section>
+  </div>
 
   <JoinBand />
 </Base>
 
 <style>
+  .team-sheet {
+    padding-top: clamp(48px, 6vw, 80px);
+  }
   .team-group {
     padding-top: 0;
   }
