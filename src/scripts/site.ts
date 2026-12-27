@@ -421,6 +421,11 @@ if (motionOK()) {
       let activeHover = false;
 
       const stepTilt = () => {
+        if (card.classList.contains('is-pressed')) {
+          card.style.removeProperty('transform');
+          tiltRaf = 0;
+          return;
+        }
         rxCur += (rxTarget - rxCur) * 0.14;
         ryCur += (ryTarget - ryCur) * 0.14;
         if (activeHover || Math.abs(rxCur) > 0.02 || Math.abs(ryCur) > 0.02) {
@@ -433,6 +438,17 @@ if (motionOK()) {
           tiltRaf = 0;
         }
       };
+
+      card.addEventListener(
+        'pointerdown',
+        () => {
+          if (!hasPhoto) {
+            card.classList.remove('is-tilting');
+            card.style.removeProperty('transform');
+          }
+        },
+        { passive: true },
+      );
 
       card.addEventListener('pointermove', (e) => {
         const rect = card.getBoundingClientRect();
@@ -619,7 +635,7 @@ function initLiquidSurface(canvas: HTMLCanvasElement) {
     }
 
     ctx!.putImageData(img, 0, 0);
-    if (visible && motionOK()) {
+    if (visible && !document.hidden && motionOK()) {
       raf = requestAnimationFrame(drawFrame);
     } else {
       raf = 0;
@@ -629,14 +645,19 @@ function initLiquidSurface(canvas: HTMLCanvasElement) {
   // Draw one initial calm frame immediately
   drawFrame(performance.now());
 
+  const syncLoop = () => {
+    if (visible && !document.hidden && motionOK() && !raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(drawFrame);
+    }
+  };
+  document.addEventListener('visibilitychange', syncLoop);
+
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        if (visible && motionOK() && !raf) {
-          last = performance.now();
-          raf = requestAnimationFrame(drawFrame);
-        }
+        syncLoop();
       },
       { threshold: 0.01 },
     ).observe(canvas);
