@@ -6,7 +6,13 @@ const t = copy.joinBand;
 ---
 
 <section class="join-band section sheet sheet--ink" style="--z: 5" data-theme="ink" aria-labelledby="join-band-title">
-  <div class="container">
+  <!-- Living, flowy dark water surface catching the invisible sun's prismatic mist -->
+  <div class="join-water" aria-hidden="true">
+    <div class="join-water__flow join-water__flow--a"></div>
+    <div class="join-water__flow join-water__flow--b"></div>
+    <div class="join-water__ripples"></div>
+  </div>
+  <div class="container join-band__inner">
     <div class="join-band__bar" data-reveal>
       <p class="eyebrow kicker"><Spark />{t.eyebrow}</p>
     </div>
@@ -25,6 +31,80 @@ const t = copy.joinBand;
 <style>
   .join-band {
     position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .join-band__inner {
+    position: relative;
+    z-index: 2;
+  }
+  .join-water {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  /* Two slow, out-of-phase organic caustic / prismatic mist drifts */
+  .join-water__flow {
+    position: absolute;
+    inset: -28%;
+    will-change: transform;
+  }
+  .join-water__flow--a {
+    background:
+      radial-gradient(52% 46% at var(--sun-x) 18%, rgba(255, 214, 152, 0.16) 0%, transparent 66%),
+      radial-gradient(46% 44% at calc(var(--sun-x) + 14%) 46%, rgba(140, 232, 220, 0.12) 0%, transparent 64%),
+      radial-gradient(48% 42% at calc(var(--sun-x) - 16%) 62%, rgba(164, 198, 255, 0.1) 0%, transparent 68%);
+    filter: blur(28px);
+    animation: water-drift-a 19s ease-in-out infinite alternate;
+  }
+  .join-water__flow--b {
+    background:
+      radial-gradient(44% 38% at calc(var(--sun-x) + 8%) 72%, rgba(208, 178, 255, 0.11) 0%, transparent 66%),
+      radial-gradient(50% 42% at calc(var(--sun-x) - 10%) 28%, rgba(176, 240, 226, 0.1) 0%, transparent 65%);
+    filter: blur(36px);
+    animation: water-drift-b 27s ease-in-out infinite alternate;
+  }
+  /* Subtle living surface ripples (fine organic water texture drifting gently) */
+  .join-water__ripples {
+    position: absolute;
+    inset: -12%;
+    opacity: 0.085;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='180'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.055' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+    background-size: 420px 240px;
+    mix-blend-mode: screen;
+    animation: water-ripple 24s linear infinite;
+  }
+  @keyframes water-drift-a {
+    0% {
+      transform: translate3d(-2.5%, -1.5%, 0) scale(1) rotate(-1deg);
+    }
+    50% {
+      transform: translate3d(2%, 2.5%, 0) scale(1.06) rotate(1.5deg);
+    }
+    100% {
+      transform: translate3d(3.5%, -1%, 0) scale(1.02) rotate(-0.5deg);
+    }
+  }
+  @keyframes water-drift-b {
+    0% {
+      transform: translate3d(3%, 2%, 0) scale(1.04) rotate(1deg);
+    }
+    50% {
+      transform: translate3d(-2.5%, -2%, 0) scale(0.98) rotate(-1.5deg);
+    }
+    100% {
+      transform: translate3d(-1.5%, 3%, 0) scale(1.05) rotate(0.5deg);
+    }
+  }
+  @keyframes water-ripple {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-420px, 0, 0);
+    }
   }
   .join-band__bar {
     margin-bottom: clamp(12px, 2vw, 20px);
@@ -46,6 +126,13 @@ const t = copy.joinBand;
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       gap: 56px;
       align-items: end;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .join-water__flow--a,
+    .join-water__flow--b,
+    .join-water__ripples {
+      animation: none;
     }
   }
 </style>

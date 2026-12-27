@@ -18,6 +18,74 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const motionOK = () => !reduced.matches;
 root.classList.add('motion-ready');
 
+/* ── invisible virtual sun (perpetual daylight clock) ───────────────── */
+/* Maps local time into a calm perpetual daylight arc (morning -> midday ->
+   golden afternoon, wrapping evening/night gently back through golden/morning
+   so the site is always warmly lit). Every shadow, paper sheen, glass rim,
+   and water reflection reads from these shared :root coordinates. */
+
+function computeDaylightPhase(): number {
+  const d = new Date();
+  const hours = d.getHours() + d.getMinutes() / 60;
+  // 07:00..19:00 maps 0..1 across daylight; 19:00..07:00 folds smoothly back 1..0
+  // so night visitors still get flattering golden-hour/morning light.
+  if (hours >= 7 && hours <= 19) return (hours - 7) / 12;
+  const nightHours = hours > 19 ? hours - 19 : hours + 5; // 0..12
+  return 1 - nightHours / 12;
+}
+
+function applySun(phase: number) {
+  const t = Math.min(1, Math.max(0, phase));
+  // Horizontal sun position across the upper sky: 18% (morning left) -> 82% (afternoon right)
+  const sunX = 18 + t * 64;
+  // Elevation arc: lower at morning/golden hour, higher at midday
+  const elev = Math.sin(t * Math.PI); // 0 at edges, 1 at noon
+  const sunY = 20 - elev * 28; // +20% down to -8%
+  // Light direction angle (deg): ~125deg morning -> 180deg noon -> ~235deg afternoon
+  const angle = 124 + t * 112;
+  // Shadow offset cast AWAY from the sun
+  const sx = (0.5 - t) * 20; // +10px right in morning, -10px left in afternoon
+  const sy = 14 + (1 - elev) * 10; // longer shadows in morning/afternoon
+  // Warmth: higher at morning/golden hour, cleaner neutral at noon
+  const warmth = 0.25 + (1 - elev) * 0.75;
+
+  root.style.setProperty('--sun-x', `${sunX.toFixed(1)}%`);
+  root.style.setProperty('--sun-y', `${sunY.toFixed(1)}%`);
+  root.style.setProperty('--sun-angle', `${angle.toFixed(1)}deg`);
+  root.style.setProperty('--sun-sx', `${sx.toFixed(1)}px`);
+  root.style.setProperty('--sun-sy', `${sy.toFixed(1)}px`);
+  root.style.setProperty('--sun-warmth', warmth.toFixed(3));
+}
+
+applySun(computeDaylightPhase());
+window.setInterval(() => applySun(computeDaylightPhase()), 30000);
+
+// Subtle viewing-angle refraction shift on desktop (like walking past the fountain
+// while the sun stays steady in the sky).
+if (motionOK() && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  let viewTarget = 0;
+  let viewCurrent = 0;
+  let viewRaf = 0;
+  const stepView = () => {
+    viewCurrent += (viewTarget - viewCurrent) * 0.08;
+    root.style.setProperty('--sun-view-shift', `${viewCurrent.toFixed(2)}deg`);
+    if (Math.abs(viewTarget - viewCurrent) > 0.03) {
+      viewRaf = requestAnimationFrame(stepView);
+    } else {
+      viewRaf = 0;
+    }
+  };
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5; // -0.5..0.5
+      viewTarget = nx * 18; // gentle ±9deg viewing-angle prism shift
+      if (!viewRaf) viewRaf = requestAnimationFrame(stepView);
+    },
+    { passive: true },
+  );
+}
+
 /* ── damped-harmonic spring physics ─────────────────────────────────── */
 
 interface Spring {

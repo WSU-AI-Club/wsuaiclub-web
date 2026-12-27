@@ -97,9 +97,12 @@ const current = (href: string) => (!href.includes('#') && path === href ? 'page'
     height: var(--header-h);
     display: flex;
     align-items: center;
-    background: color-mix(in srgb, var(--brand-ivory) 86%, transparent);
-    -webkit-backdrop-filter: saturate(1.6) blur(16px);
-    backdrop-filter: saturate(1.6) blur(16px);
+    background:
+      radial-gradient(80% 180% at var(--sun-x) -40%, rgba(255, 252, 244, 0.48), transparent 65%),
+      color-mix(in srgb, var(--brand-ivory) 82%, transparent);
+    -webkit-backdrop-filter: saturate(1.75) blur(18px);
+    backdrop-filter: saturate(1.75) blur(18px);
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.42);
     border-bottom: 1px solid color-mix(in srgb, var(--line) 0%, transparent);
     transition:
       height 0.44s var(--ease-in-out),
@@ -111,7 +114,7 @@ const current = (href: string) => (!href.includes('#') && path === href ? 'page'
     position: absolute;
     inset: auto 0 0 0;
     height: 2px;
-    background: var(--spark);
+    background: var(--prism-grad);
     transform-origin: left center;
     transform: scaleX(var(--scroll-p, 0));
     opacity: 0;
