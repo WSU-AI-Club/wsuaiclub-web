@@ -409,16 +409,58 @@ if (motionOK()) {
       });
     });
 
-    // Interactive optical sheen & localized prismatic rim on every card across the site.
+    // Interactive optical sheen, localized prismatic rim, and subtle 3D physical
+    // tilt on non-photo cards (photo cards keep a gentler sheen and stay planted).
     document.querySelectorAll<HTMLElement>('.card').forEach((card) => {
+      const hasPhoto = Boolean(card.querySelector('.card__media, .hack__flyer, .event__flyer, .meet__media, [data-slideshow]'));
+      let rxTarget = 0;
+      let ryTarget = 0;
+      let rxCur = 0;
+      let ryCur = 0;
+      let tiltRaf = 0;
+      let activeHover = false;
+
+      const stepTilt = () => {
+        rxCur += (rxTarget - rxCur) * 0.14;
+        ryCur += (ryTarget - ryCur) * 0.14;
+        if (activeHover || Math.abs(rxCur) > 0.02 || Math.abs(ryCur) > 0.02) {
+          const lift = activeHover ? -4.5 : 0;
+          card.style.transform = `perspective(920px) translate3d(0, ${lift}px, 0) rotateX(${rxCur.toFixed(2)}deg) rotateY(${ryCur.toFixed(2)}deg)`;
+          tiltRaf = requestAnimationFrame(stepTilt);
+        } else {
+          card.classList.remove('is-tilting');
+          card.style.removeProperty('transform');
+          tiltRaf = 0;
+        }
+      };
+
       card.addEventListener('pointermove', (e) => {
         const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
-        card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mx', `${x.toFixed(1)}px`);
+        card.style.setProperty('--my', `${y.toFixed(1)}px`);
+        if (!hasPhoto && !card.classList.contains('is-pressed')) {
+          activeHover = true;
+          card.classList.add('is-tilting');
+          // Subtle physical tilt toward the glide direction (±3.6deg max)
+          const nx = (x / Math.max(1, rect.width) - 0.5) * 2; // -1..1
+          const ny = (y / Math.max(1, rect.height) - 0.5) * 2; // -1..1
+          ryTarget = nx * 3.6;
+          rxTarget = -ny * 3.6;
+          if (!tiltRaf) tiltRaf = requestAnimationFrame(stepTilt);
+        }
       });
       card.addEventListener('pointerleave', () => {
         card.style.removeProperty('--mx');
         card.style.removeProperty('--my');
+        if (!hasPhoto) {
+          activeHover = false;
+          rxTarget = 0;
+          ryTarget = 0;
+          card.classList.remove('is-tilting');
+          if (!tiltRaf) card.style.removeProperty('transform');
+        }
       });
     });
   }
@@ -443,40 +485,50 @@ function initLiquidSurface(canvas: HTMLCanvasElement) {
   let raf = 0;
   let t = 0;
   let last = performance.now();
-  let pointerX = -10;
-  let pointerY = -10;
-  let pointerStrength = 0;
+  // Single, organic ease-out swell (fast soft entry, gentle wide melt — no bullseye rings)
+  let dropX = -100;
+  let dropY = -100;
+  let dropAge = 99;
+  let dropAmp = 0;
+  let smoothX = -100;
+  let smoothY = -100;
 
   const section = canvas.closest('section');
   if (section) {
-    section.addEventListener(
-      'pointermove',
-      (e) => {
-        const r = section.getBoundingClientRect();
-        pointerX = ((e.clientX - r.left) / Math.max(1, r.width)) * W;
-        pointerY = ((e.clientY - r.top) / Math.max(1, r.height)) * H;
-        pointerStrength = 1;
-      },
-      { passive: true },
-    );
+    const triggerSwell = (clientX: number, clientY: number, amp: number) => {
+      const r = section.getBoundingClientRect();
+      const nx = ((clientX - r.left) / Math.max(1, r.width)) * W;
+      const ny = ((clientY - r.top) / Math.max(1, r.height)) * H;
+      if (dropAge > 2.2) {
+        smoothX = nx;
+        smoothY = ny;
+      }
+      dropX = nx;
+      dropY = ny;
+      dropAge = 0;
+      dropAmp = Math.min(1, Math.max(dropAmp, amp));
+    };
+    section.addEventListener('pointerdown', (e) => triggerSwell(e.clientX, e.clientY, 0.9), { passive: true });
+    section.addEventListener('pointermove', (e) => triggerSwell(e.clientX, e.clientY, 0.55), { passive: true });
   }
 
   // Smooth liquid surface heightfield (clear liquid gallium / top of calm sunlit lake)
-  function height(x: number, y: number, time: number): number {
+  function height(x: number, y: number, time: number, swRadius: number, swAmp: number): number {
     const nx = x * 0.055;
     const ny = y * 0.095;
     let h =
       Math.sin(nx * 1.15 + time * 0.62 + Math.cos(ny * 0.7 - time * 0.34)) * 0.42 +
       Math.cos(ny * 1.35 - time * 0.54 + Math.sin(nx * 0.85 + time * 0.28)) * 0.34 +
       Math.sin((nx * 0.9 - ny * 0.8) * 1.45 + time * 0.82) * 0.22 +
-      Math.cos((nx * 1.6 + ny * 1.1) - time * 0.48) * 0.14;
-    if (pointerStrength > 0.01) {
-      const dx = x - pointerX;
-      const dy = (y - pointerY) * 1.6;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 42) {
-        h += Math.sin(dist * 0.42 - time * 4.2) * Math.exp(-dist * 0.07) * 0.48 * pointerStrength;
-      }
+      Math.cos(nx * 1.6 + ny * 1.1 - time * 0.48) * 0.14;
+    if (swAmp > 0.004) {
+      const dx = x - smoothX;
+      const dy = (y - smoothY) * 1.65;
+      const dist = Math.hypot(dx, dy);
+      // Single broad Gaussian ring crest (no repetitive concentric circles)
+      const delta = dist - swRadius;
+      const width = 10 + swRadius * 0.28;
+      h += Math.exp(-(delta * delta) / (2 * width * width)) * 0.42 * swAmp;
     }
     return h;
   }
@@ -486,8 +538,19 @@ function initLiquidSurface(canvas: HTMLCanvasElement) {
     last = now;
     if (motionOK()) {
       t += dt;
-      pointerStrength *= Math.pow(0.25, dt);
+      dropAge += dt;
+      smoothX += (dropX - smoothX) * Math.min(1, dt * 7);
+      smoothY += (dropY - smoothY) * Math.min(1, dt * 7);
     }
+
+    // Expo ease-out expansion: fast gentle response, lands softly & melts into the lake
+    const life = Math.min(1, dropAge / 2.2);
+    const easedExpand = 1 - Math.pow(1 - life, 3);
+    const swRadius = 4 + easedExpand * 38;
+    // Smooth attack (first 120ms) + long gentle decay
+    const attack = Math.min(1, dropAge / 0.12);
+    const decay = Math.pow(1 - life, 2.2);
+    const swAmp = dropAge < 2.2 ? dropAmp * attack * decay : 0;
 
     // Read current invisible sun position (0..1)
     const phase = computeDaylightPhase();
@@ -515,9 +578,9 @@ function initLiquidSurface(canvas: HTMLCanvasElement) {
       const yNorm = y / H;
       const bottomFade = yNorm > 0.72 ? Math.max(0, 1 - (yNorm - 0.72) / 0.28) : 1;
       for (let x = 0; x < W; x++) {
-        const h0 = height(x, y, t);
-        const hx1 = height(x + 1, y, t);
-        const hy1 = height(x, y + 1, t);
+        const h0 = height(x, y, t, swRadius, swAmp);
+        const hx1 = height(x + 1, y, t, swRadius, swAmp);
+        const hy1 = height(x, y + 1, t, swRadius, swAmp);
 
         // Surface normal (liquid gallium smoothness)
         const sx = (h0 - hx1) * 1.65;

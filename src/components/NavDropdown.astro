@@ -154,7 +154,7 @@ const panelId = `${menu.id}-menu`;
   .nav-drop__card {
     position: relative;
     width: 320px;
-    padding: 10px;
+    padding: 8px;
     border-radius: 20px;
     background:
       radial-gradient(120% 90% at var(--sun-x) 0%, rgba(255, 255, 255, 0.78), transparent 65%),
@@ -192,13 +192,20 @@ const panelId = `${menu.id}-menu`;
     display: grid;
     gap: 2px;
     padding: 10px 12px;
-    border-radius: var(--radius-sm);
+    border-radius: 12px;
     text-decoration: none;
     color: var(--ink);
+    transition:
+      background-color 0.22s var(--ease-in-out),
+      transform 0.4s var(--spring-snappy);
   }
   .nav-drop__item:hover,
   .nav-drop__item:focus-visible {
-    background: var(--surface-sunk);
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+  .nav-drop__item:active {
+    transform: scale(0.985);
+    transition: transform 0.08s var(--ease-snappy);
   }
   .nav-drop__item:focus-visible {
     outline: 2px solid var(--focus);

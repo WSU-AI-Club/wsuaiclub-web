@@ -196,9 +196,15 @@ button {
   color: var(--surface);
   font-weight: 600;
   text-decoration: none;
-  transform: translateY(-160%);
+  opacity: 0;
+  pointer-events: none;
+  clip-path: inset(50%);
+  transform: translateY(-200%);
 }
-.skip-link:focus {
+.skip-link:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  clip-path: none;
   transform: none;
 }
 
@@ -669,6 +675,23 @@ a:hover .more span,
   }
   .card:is(:hover, :focus-within)::after {
     opacity: 0.9;
+  }
+}
+.card.is-tilting {
+  transition:
+    box-shadow 0.42s var(--ease-out),
+    background-color 0.35s var(--ease-in-out);
+}
+/* Cards containing photography keep a gentler optical sheen so photos stay rich. */
+.card:has(.card__media, .hack__flyer, .event__flyer, .meet__media)::after {
+  opacity: 0.14;
+}
+@media (hover: hover) {
+  .card:has(.card__media, .hack__flyer, .event__flyer, .meet__media):is(:hover, :focus-within)::after {
+    opacity: 0.24;
+  }
+  .card:has(.card__media, .hack__flyer, .event__flyer, .meet__media):is(:hover, :focus-within)::before {
+    opacity: 0.68;
   }
 }
 .card.is-pressed::before,
