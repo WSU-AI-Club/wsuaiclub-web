@@ -32,12 +32,29 @@ const cols = n <= 5 ? n : n % 3 === 0 ? 3 : 4;
     gap: 16px;
   }
   .partners__cell {
+    position: relative;
     display: grid;
     gap: 6px;
     align-content: start;
     padding: 20px;
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--surface-raised) 70%, var(--surface));
+    border-radius: 18px;
+    background:
+      radial-gradient(120% 90% at var(--sun-x) 0%, rgba(255, 252, 244, 0.92), transparent 68%),
+      color-mix(in srgb, var(--surface-raised) 82%, var(--surface));
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+      var(--shadow-sun-card);
+    transition:
+      transform 0.52s var(--spring-snappy),
+      box-shadow 0.44s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .partners__cell:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        var(--shadow-lift);
+    }
   }
   /* An odd last name on phones takes the full row. */
   @media (max-width: 899px) {

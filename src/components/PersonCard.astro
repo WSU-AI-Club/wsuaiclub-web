@@ -72,18 +72,31 @@ const { person } = Astro.props;
     right: 12px;
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: 3px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--brand-ivory) 70%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 1px rgba(11, 11, 12, 0.06);
     font-family: var(--font-mono);
     font-weight: 600;
-    font-size: 12px;
+    font-size: 11px;
     color: var(--ink-muted);
-    transition: color 0.2s;
+    transition:
+      color 0.24s var(--ease-in-out),
+      background-color 0.24s var(--ease-in-out),
+      transform 0.5s var(--spring-overshoot);
   }
   .person__in :global(svg) {
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
+    transition: transform 0.45s var(--spring-overshoot);
   }
   .person:hover .person__in {
     color: var(--ink);
+    background: rgba(255, 255, 255, 0.92);
+    transform: translateY(-1px) scale(1.04);
+  }
+  .person:hover .person__in :global(svg) {
+    transform: translate(1.5px, -1.5px);
   }
 </style>

@@ -408,8 +408,179 @@ if (motionOK()) {
         btn.style.removeProperty('transform');
       });
     });
+
+    // Interactive optical sheen & localized prismatic rim on every card across the site.
+    document.querySelectorAll<HTMLElement>('.card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+        card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.removeProperty('--mx');
+        card.style.removeProperty('--my');
+      });
+    });
   }
 }
+
+/* ── clear liquid-gallium / sunlit lake-top surface ([data-liquid-surface]) ── */
+/* Real wave-heightfield normal calculation + specular sun reflection +
+   subtle chromatic dispersion on wave crests. Seamless full-bleed, zero fog,
+   pauses automatically when scrolled offscreen. */
+
+function initLiquidSurface(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) return;
+  const W = 192;
+  const H = 96;
+  canvas.width = W;
+  canvas.height = H;
+  const img = ctx.createImageData(W, H);
+  const data = img.data;
+
+  let visible = false;
+  let raf = 0;
+  let t = 0;
+  let last = performance.now();
+  let pointerX = -10;
+  let pointerY = -10;
+  let pointerStrength = 0;
+
+  const section = canvas.closest('section');
+  if (section) {
+    section.addEventListener(
+      'pointermove',
+      (e) => {
+        const r = section.getBoundingClientRect();
+        pointerX = ((e.clientX - r.left) / Math.max(1, r.width)) * W;
+        pointerY = ((e.clientY - r.top) / Math.max(1, r.height)) * H;
+        pointerStrength = 1;
+      },
+      { passive: true },
+    );
+  }
+
+  // Smooth liquid surface heightfield (clear liquid gallium / top of calm sunlit lake)
+  function height(x: number, y: number, time: number): number {
+    const nx = x * 0.055;
+    const ny = y * 0.095;
+    let h =
+      Math.sin(nx * 1.15 + time * 0.62 + Math.cos(ny * 0.7 - time * 0.34)) * 0.42 +
+      Math.cos(ny * 1.35 - time * 0.54 + Math.sin(nx * 0.85 + time * 0.28)) * 0.34 +
+      Math.sin((nx * 0.9 - ny * 0.8) * 1.45 + time * 0.82) * 0.22 +
+      Math.cos((nx * 1.6 + ny * 1.1) - time * 0.48) * 0.14;
+    if (pointerStrength > 0.01) {
+      const dx = x - pointerX;
+      const dy = (y - pointerY) * 1.6;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 42) {
+        h += Math.sin(dist * 0.42 - time * 4.2) * Math.exp(-dist * 0.07) * 0.48 * pointerStrength;
+      }
+    }
+    return h;
+  }
+
+  function drawFrame(now: number) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (motionOK()) {
+      t += dt;
+      pointerStrength *= Math.pow(0.25, dt);
+    }
+
+    // Read current invisible sun position (0..1)
+    const phase = computeDaylightPhase();
+    // Light vector from the upper sky across the liquid surface
+    const lx = (phase - 0.5) * 1.4;
+    const ly = -0.72;
+    const lz = 1.05;
+    const lLen = Math.hypot(lx, ly, lz);
+    const Lx = lx / lLen;
+    const Ly = ly / lLen;
+    const Lz = lz / lLen;
+
+    // Half-vector (view from directly above: V = (0, 0, 1))
+    const hx = Lx;
+    const hy = Ly;
+    const hz = Lz + 1;
+    const hLen = Math.hypot(hx, hy, hz);
+    const Hx = hx / hLen;
+    const Hy = hy / hLen;
+    const Hz = hz / hLen;
+
+    let p = 0;
+    for (let y = 0; y < H; y++) {
+      // Gentle vignette at very bottom so it melts effortlessly into the footer
+      const yNorm = y / H;
+      const bottomFade = yNorm > 0.72 ? Math.max(0, 1 - (yNorm - 0.72) / 0.28) : 1;
+      for (let x = 0; x < W; x++) {
+        const h0 = height(x, y, t);
+        const hx1 = height(x + 1, y, t);
+        const hy1 = height(x, y + 1, t);
+
+        // Surface normal (liquid gallium smoothness)
+        const sx = (h0 - hx1) * 1.65;
+        const sy = (h0 - hy1) * 1.65;
+        const inv = 1 / Math.hypot(sx, sy, 1);
+        const nx = sx * inv;
+        const ny = sy * inv;
+        const nz = inv;
+
+        // Diffuse + crisp liquid-metal specular + Fresnel grazing sheen
+        const ndotl = Math.max(0, nx * Lx + ny * Ly + nz * Lz);
+        const ndoth = Math.max(0, nx * Hx + ny * Hy + nz * Hz);
+        const broadSpec = Math.pow(ndoth, 5);
+        const tightSpec = Math.pow(ndoth, 22);
+        const fresnel = Math.pow(1 - nz, 2.2);
+
+        // Chromatic dispersion along the wave slope (subtle fountain-mist prism on liquid crests)
+        const disp = (nx * 0.7 - ny * 0.5) * 0.45;
+        const prismR = Math.max(0, Math.min(1, broadSpec * (0.9 + disp * 0.9)));
+        const prismG = Math.max(0, Math.min(1, broadSpec * (0.92 + Math.abs(disp) * 0.35)));
+        const prismB = Math.max(0, Math.min(1, broadSpec * (0.96 - disp * 0.95)));
+
+        // Deep obsidian-mercury base (#0b0c0f) + liquid silver-champagne ridges + delicate prism
+        const base = 11 + ndotl * 12;
+        const silver = tightSpec * 108 + fresnel * 34;
+
+        const r = Math.min(255, base + (prismR * 52 + silver * 0.98) * bottomFade);
+        const g = Math.min(255, base + 1 + (prismG * 56 + silver * 0.99) * bottomFade);
+        const b = Math.min(255, base + 3 + (prismB * 64 + silver * 1.04) * bottomFade);
+
+        data[p++] = r;
+        data[p++] = g;
+        data[p++] = b;
+        data[p++] = 255;
+      }
+    }
+
+    ctx!.putImageData(img, 0, 0);
+    if (visible && motionOK()) {
+      raf = requestAnimationFrame(drawFrame);
+    } else {
+      raf = 0;
+    }
+  }
+
+  // Draw one initial calm frame immediately
+  drawFrame(performance.now());
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && motionOK() && !raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(drawFrame);
+        }
+      },
+      { threshold: 0.01 },
+    ).observe(canvas);
+  }
+}
+
+document.querySelectorAll<HTMLCanvasElement>('[data-liquid-surface]').forEach(initLiquidSurface);
 
 /* ── phone menu (a panel under the header) ──────────────────────────── */
 /* The menu button toggles the panel; the page stays in view, dimmed and
