@@ -152,29 +152,47 @@ const total = String(photos.length).padStart(2, '0');
       transform: scale(1);
     }
   }
-  /* Subtle floating glass bar instead of a heavy black gradient cut. */
+  /* Floating Liquid Glass capsule for slideshow controls — looks like a curved water/glass pill */
   .show:has(.show__bar)::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 72px;
-    z-index: 2;
-    background: linear-gradient(180deg, rgba(11, 11, 12, 0), rgba(11, 11, 12, 0.36));
-    pointer-events: none;
+    display: none;
   }
-  :global(html:not(.js)) .show::after,
   :global(html:not(.js)) .show__bar {
     display: none;
   }
   .show__bar {
     position: absolute;
-    inset: auto 0 0;
+    inset: auto 12px 12px;
     z-index: 3;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 14px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background:
+      radial-gradient(120% 180% at var(--sun-x) 0%, rgba(255, 255, 255, 0.34), transparent 65%),
+      rgba(16, 17, 20, 0.34);
+    -webkit-backdrop-filter: saturate(2.1) blur(20px);
+    backdrop-filter: saturate(2.1) blur(20px);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+      0 10px 28px -8px rgba(0, 0, 0, 0.42);
     color: var(--brand-ivory);
+  }
+  .show__bar::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: var(--prism-grad);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.72;
   }
   .show__btn {
     position: relative;

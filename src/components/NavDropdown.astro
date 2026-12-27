@@ -152,13 +152,34 @@ const panelId = `${menu.id}-menu`;
     display: none;
   }
   .nav-drop__card {
+    position: relative;
     width: 320px;
     padding: 10px;
-    border-radius: var(--radius-md);
-    background: var(--surface-raised);
+    border-radius: 20px;
+    background:
+      radial-gradient(120% 90% at var(--sun-x) 0%, rgba(255, 255, 255, 0.76), transparent 65%),
+      color-mix(in srgb, var(--brand-ivory) 74%, transparent);
+    -webkit-backdrop-filter: saturate(2.1) blur(26px);
+    backdrop-filter: saturate(2.1) blur(26px);
     box-shadow:
-      0 0 0 1px var(--line),
-      var(--shadow-panel);
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+      0 0 0 1px rgba(255, 255, 255, 0.45),
+      var(--shadow-lift);
+  }
+  .nav-drop__card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.25px;
+    background: var(--prism-grad);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.65;
   }
   .nav-drop__card ul {
     display: grid;
